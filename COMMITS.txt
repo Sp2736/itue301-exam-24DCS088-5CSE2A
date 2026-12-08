@@ -80,3 +80,5 @@
 2026-12-08 15:04 | feature/admin-panel | 1533baa | docs(logs): add tracked project logs, decisions, contracts, and commit history
 2026-12-08 15:21 | design/neumorphism | 2e2bf8a | style(ui): apply soft teal-grey neumorphic clinical design
 2026-12-08 15:22 | feature/admin-panel | 1e5d856 | merge: neumorphic clinical UI design
+2026-12-08 15:23 | feature/admin-panel | d58731a | docs(logs): record neumorphic UI commit and merge
+2026-12-08 15:30 | feature/admin-panel | 48f6a98 | asset(ui): place optimized site icons, manifest, and brand mark
