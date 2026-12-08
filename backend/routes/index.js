@@ -12,6 +12,7 @@ r.get('/health', (req, res) => {
 
 r.use('/auth', require('./auth'));
 r.use('/doctors', require('./doctors'));
+r.use('/doctor', require('./doctor.routes'));
 r.use('/appointments', require('./appointments'));
 r.use('/admin', require('./admin.routes'));
 
