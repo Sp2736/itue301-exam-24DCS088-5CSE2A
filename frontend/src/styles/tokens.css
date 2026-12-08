@@ -1,32 +1,104 @@
-/* Design tokens. Breakpoints (CSS vars can't be used in @media):
-   mobile <640px, tablet 640-1023px, laptop >=1024px. Mobile-first. */
+/* Design tokens for MediSlot soft teal-grey neumorphism.
+   Breakpoints (CSS vars can't be used in @media):
+   mobile <640px, tablet 640-1023px, laptop >=1024px. */
 :root {
-  --color-primary: #0d9488;
-  --color-primary-dark: #0f766e;
-  --color-primary-soft: #ccfbf1;
-  --color-bg: #f1f5f4;
-  --color-surface: #ffffff;
-  --color-text: #1f2937;
-  --color-muted: #5b6672;
-  --color-border: #d5dcdc;
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fee2e2;
-  --color-success: #15803d;
-  /* status pills */
-  --status-booked: #2563eb;
-  --status-checked-in: #0d9488;
-  --status-in-consultation: #c2570c;
-  --status-completed: #15803d;
-  --status-cancelled: #6b7280;
+  /* Single continuous clay material + directional shadow pair (top-left light) */
+  --color-base: #e4ebea;
+  --color-bg: var(--color-base);
+  --color-surface: var(--color-base);
+  --bg-sheen: linear-gradient(145deg, rgba(255, 255, 255, 0.26) 0%, rgba(228, 235, 234, 0) 46%);
+  --shadow-light: rgba(255, 255, 255, 0.82);
+  --shadow-dark: rgba(169, 184, 182, 0.72);
+  --shadow-quiet-light: rgba(255, 255, 255, 0.55);
+  --shadow-quiet-dark: rgba(169, 184, 182, 0.45);
 
-  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
-  --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem;
-  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px; --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
-  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.12);
+  /* Accessible teal + semantic palette (WCAG AA >= 4.5:1 verified) */
+  --color-primary: #0d9488;
+  --color-primary-face: #0f766e;
+  --color-primary-hover: #0b5e57;
+  --color-primary-dark: #0d6861;
+  --color-primary-soft: #c9f2ec;
+  --color-primary-edge: rgba(13, 148, 136, 0.28);
+  --color-on-solid: #ffffff;
+
+  --color-text: #1b2b2a;
+  --color-muted: #4a5b59;
+  --color-border: #c5d1cf;
+  --color-danger: #b42318;
+  --color-danger-soft: #fde4e1;
+  --color-danger-edge: rgba(180, 35, 24, 0.36);
+  --color-success: #116631;
+  --color-success-soft: #d9f2e1;
+  --color-success-edge: rgba(17, 102, 49, 0.32);
+
+  /* Status pills (solid fill + white text >= 4.5:1) */
+  --status-booked: #1d4ed8;
+  --status-checked-in: #0f766e;
+  --status-in-consultation: #b45309;
+  --status-completed: #15803d;
+  --status-cancelled: #4b5563;
+
+  /* Depth states: raised, inset, flat */
+  --shadow-raised-lg: -10px -10px 24px var(--shadow-light), 10px 10px 24px var(--shadow-dark);
+  --shadow-raised-md: -6px -6px 14px var(--shadow-light), 6px 6px 14px var(--shadow-dark);
+  --shadow-raised-sm: -3px -3px 8px var(--shadow-light), 3px 3px 8px var(--shadow-dark);
+  --shadow-raised-quiet: -3px -3px 8px var(--shadow-quiet-light), 3px 3px 8px var(--shadow-quiet-dark);
+  --shadow-inset-md: inset 4px 4px 10px var(--shadow-dark), inset -4px -4px 10px var(--shadow-light);
+  --shadow-inset-sm: inset 2px 2px 5px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
+  --shadow-flat: none;
+
+  /* Glow & accessible focus ring (gap + outer teal ring) */
+  --glow-primary: 0 4px 14px rgba(13, 148, 136, 0.28);
+  --focus-ring: 0 0 0 2px var(--color-base), 0 0 0 5px var(--color-primary);
+  --error-ring: inset 0 0 0 1.5px var(--color-danger);
+  --border-forced: 1px solid transparent;
+  --border-subtle-top: inset 1px 1px 0 rgba(255, 255, 255, 0.45);
+  --overlay-bg: rgba(27, 43, 42, 0.42);
+  --overlay-blur: 4px;
+  --skeleton-sheen: linear-gradient(90deg, rgba(169, 184, 182, 0.16) 25%, rgba(255, 255, 255, 0.45) 50%, rgba(169, 184, 182, 0.16) 75%);
+
+  /* Spacing, radii & motion */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --card-pad: var(--space-5);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-card: 20px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --fs-sm: 0.875rem; --fs-md: 1rem; --fs-lg: 1.25rem; --fs-xl: 1.625rem; --fs-2xl: 2rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: 2rem;
+  --lh-tight: 1.22;
+  --lh-body: 1.5;
+  --measure: 70ch;
+
   --tap-min: 44px;
-  --container-max: 1100px;
-  --nav-height: 56px;
+  --container-max: 1140px;
+  --nav-height: 68px;
+  --transition: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-drawer: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Shrink shadows ~40% on mobile so small viewports stay calm and unclipped */
+@media (max-width: 639px) {
+  :root {
+    --card-pad: var(--space-4);
+    --shadow-raised-lg: -6px -6px 14px var(--shadow-light), 6px 6px 14px var(--shadow-dark);
+    --shadow-raised-md: -4px -4px 8px var(--shadow-light), 4px 4px 8px var(--shadow-dark);
+    --shadow-raised-sm: -2px -2px 5px var(--shadow-light), 2px 2px 5px var(--shadow-dark);
+    --shadow-raised-quiet: -2px -2px 5px var(--shadow-quiet-light), 2px 2px 5px var(--shadow-quiet-dark);
+    --shadow-inset-md: inset 2.5px 2.5px 6px var(--shadow-dark), inset -2.5px -2.5px 6px var(--shadow-light);
+    --shadow-inset-sm: inset 1.5px 1.5px 3px var(--shadow-dark), inset -1.5px -1.5px 3px var(--shadow-light);
+  }
 }

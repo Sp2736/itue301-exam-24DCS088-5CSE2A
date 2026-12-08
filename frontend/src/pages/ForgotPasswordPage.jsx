@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, Input } from '../components/ui';
+import DemoBanner from '../components/DemoBanner';
 import { forgotPassword } from '../lib/api/auth';
 
 export default function ForgotPasswordPage() {
@@ -29,9 +30,9 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <Card as="section" className="auth-card">
+    <Card as="section" size="lg" className="auth-card">
       <h1>Forgot password</h1>
-      <p className="demo-banner">Demo mode: SMS, email and payments are simulated.</p>
+      <DemoBanner />
       <form className="stack" onSubmit={onSubmit} style={{ marginTop: 'var(--space-4)' }}>
         <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         {error && <p className="field__error" role="alert">{error}</p>}

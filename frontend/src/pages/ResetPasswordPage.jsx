@@ -28,7 +28,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <Card as="section" className="auth-card">
+    <Card as="section" size="lg" className="auth-card">
       <h1>Reset password</h1>
       <form className="stack" onSubmit={onSubmit}>
         <Input label="New password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} hint="At least 8 characters" required />

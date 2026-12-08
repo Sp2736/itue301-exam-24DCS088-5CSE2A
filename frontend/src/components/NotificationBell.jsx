@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { apiFetch } from '../lib/api';
+import { Icon } from './ui';
 
 export default function NotificationBell({ onClick }) {
   const [count, setCount] = useState(0);
@@ -23,7 +24,7 @@ export default function NotificationBell({ onClick }) {
 
   return (
     <NavLink to="/notifications" className="nav__link bell-btn" onClick={onClick} title="Notifications">
-      <span aria-hidden="true">🔔</span>
+      <Icon name="bell" size={18} />
       <span className="nav__label">Alerts</span>
       {count > 0 && <span className="bell-count" aria-label={`${count} unread`}>{count}</span>}
     </NavLink>

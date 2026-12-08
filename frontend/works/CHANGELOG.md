@@ -18,3 +18,8 @@
 - Added lazy-loaded `AdminPanel` (`/admin/*`) covering users, doctors (+ user linking), appointments, notifications, dummy payments/refunds, KPI overview, and system/cache monitor.
 - Added `npm run typecheck` (`tsc --noEmit` over JSDoc) and production nginx Dockerfile.
 - Final build on `feature/admin-panel`: main bundle `194.56 kB` (gzip `62.88 kB`), `DoctorPanel` `3.96 kB` (gzip `1.58 kB`), `AdminPanel` `23.58 kB` (gzip `5.95 kB`); `frontend/tests/frontend.test.mjs` 6/6 PASS.
+
+## DESIGN-NEUMORPHISM — Soft Teal-Grey Clinical UI (`design/neumorphism`)
+- Restyled `tokens.css`, `base.css`, `layout.css`, and `ui.css` around `#e4ebea` clay surfaces, top-left lighting, raised/inset/flat depth states, verified WCAG AA contrast pairs, two-part teal focus rings, and 40% mobile shadow scaling (`<640px`).
+- Added pure-SVG `BrandMark.jsx` and outline `Icon.jsx` primitives, `Skip to content` keyboard link, drawer/modal animations, card-grid `Skeleton`, segmented login/visit controls, time-slot chips with arrow-key navigation, inset fee/status panels, filter toolbar clear button, quiet cancelled cards, and Doctor Panel summary tiles.
+- Build passes (`200.33 kB` main JS, `21.34 kB` CSS, `5.05 kB` `DoctorPanel`, `23.59 kB` `AdminPanel`); `tsc --noEmit` PASS; `frontend/tests/frontend.test.mjs` 6/6 PASS.
