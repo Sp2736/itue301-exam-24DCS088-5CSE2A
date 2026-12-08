@@ -1,0 +1,15 @@
+import { useId } from 'react';
+
+// Labelled field. Pass `as="select"` with <option> children for dropdowns.
+export default function Input({ label, error, hint, as: Tag = 'input', children, ...rest }) {
+  const id = useId();
+  const describedBy = error ? `${id}-err` : hint ? `${id}-hint` : undefined;
+  return (
+    <div className={`field ${error ? 'field--error' : ''}`}>
+      <label htmlFor={id}>{label}</label>
+      <Tag id={id} aria-invalid={!!error} aria-describedby={describedBy} {...rest}>{children}</Tag>
+      {hint && !error && <span id={`${id}-hint`} className="field__hint">{hint}</span>}
+      {error && <span id={`${id}-err`} className="field__error" role="alert">{error}</span>}
+    </div>
+  );
+}
