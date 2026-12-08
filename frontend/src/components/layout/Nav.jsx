@@ -28,7 +28,7 @@ export default function Nav() {
           <ul id="nav-links" className={`nav__links ${open ? 'nav__links--open' : ''}`}>
             {items.map((m) => (
               <li key={m.id}>
-                <NavLink to={m.path} className="nav__link" onClick={close} title={m.label}>
+                <NavLink to={m.navPath || m.path} className="nav__link" onClick={close} title={m.label}>
                   <span aria-hidden="true">{m.icon}</span><span className="nav__label">{m.label}</span>
                 </NavLink>
               </li>

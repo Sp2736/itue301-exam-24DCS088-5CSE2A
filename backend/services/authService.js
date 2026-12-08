@@ -42,5 +42,12 @@ exports.login = async ({ email, password }) => {
   if (!u || !(await bcrypt.compare(password, u.password))) {
     throw new AppError(401, 'Invalid email or password');
   }
+  if (u.isActive === false) {
+    throw new AppError(403, 'Account deactivated');
+  }
+  if (typeof u.save === 'function') {
+    u.lastLoginAt = new Date();
+    await u.save();
+  }
   return { token: sign(u), user: safe(u) };
 };

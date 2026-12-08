@@ -18,7 +18,8 @@ export default function LoginPage() {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
 
-  if (token) return <Navigate to={role === 'doctor' ? '/doctor' : '/book'} replace />;
+  const homeForRole = (r) => (r === 'admin' ? '/admin' : r === 'doctor' ? '/doctor' : '/book');
+  if (token) return <Navigate to={homeForRole(role)} replace />;
 
   const set = (k) => (e) => setValues((v) => ({ ...v, [k]: e.target.value }));
 
@@ -28,7 +29,7 @@ export default function LoginPage() {
     setErrors(found);
     if (Object.keys(found).length) return;
     const user = await submit(values, isRegister);
-    if (user) navigate(user.role === 'doctor' ? '/doctor' : '/book');
+    if (user) navigate(homeForRole(user.role));
   }
 
   return (
