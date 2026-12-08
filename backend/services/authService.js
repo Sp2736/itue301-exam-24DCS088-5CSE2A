@@ -18,9 +18,9 @@ const safe = (u) => ({ _id: u._id, id: u._id, name: u.name, email: u.email, phon
  */
 exports.register = async ({ name, email, password, phone }) => {
   const errors = [];
-  if (typeof name !== 'string' || !name.trim()) errors.push('name is required');
-  if (typeof email !== 'string' || !email.trim()) errors.push('email is required');
-  if (typeof password !== 'string' || password.length < 6) errors.push('password must be at least 6 characters');
+  if (typeof name !== 'string' || !name.trim() || name.trim().length > 100) errors.push('name must be 1-100 characters');
+  if (typeof email !== 'string' || !email.trim() || email.trim().length > 254) errors.push('email must be valid');
+  if (typeof password !== 'string' || password.length < 6 || password.length > 128) errors.push('password must be 6-128 characters');
   if (phone !== undefined && typeof phone !== 'string') errors.push('phone must be a string');
   if (errors.length) throw new AppError(400, 'Validation failed', errors);
 
