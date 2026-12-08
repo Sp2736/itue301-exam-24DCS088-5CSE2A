@@ -6,8 +6,9 @@ const { port } = require('./config');
 const connectDB = require('./config/db');
 const app = require('./app');
 
-// Register async appointment reminder listener once at startup
+// Register async appointment reminder and notification listeners once at startup
 require('./listeners/reminderListener');
+require('./listeners/notificationListener');
 
 connectDB()
   .then(() => app.listen(port, () => console.log(`[SERVER] http://localhost:${port}`)))

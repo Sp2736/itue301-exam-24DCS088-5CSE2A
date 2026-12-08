@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { MODULES } from '../../lib/modules';
 import { useAuth } from '../../context/AuthContext';
+import NotificationBell from '../NotificationBell';
 
 // Top bar on laptop, icons on tablet, drawer on mobile.
 export default function Nav() {
@@ -33,6 +34,7 @@ export default function Nav() {
                 </NavLink>
               </li>
             ))}
+            <li><NotificationBell onClick={close} /></li>
             <li className="nav__user">{user?.name}</li>
             <li><button className="nav__link" onClick={handleLogout}>Log out</button></li>
           </ul>
