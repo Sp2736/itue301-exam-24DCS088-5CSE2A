@@ -61,6 +61,7 @@ Behind the screens, the server does the work that must never be trusted to the c
 - [Security Checklist](#-security-checklist)
 - [Scope & Non-Goals](#-scope--non-goals)
 - [Roadmap](#-roadmap)
+- [Admin Extension](#-admin-extension-featureadmin-panel)
 
 ---
 
@@ -68,9 +69,9 @@ Behind the screens, the server does the work that must never be trusted to the c
 
 | Role | What they can do |
 |---|---|
-| 🧑‍⚕️ **Patient** | Register · log in · book an appointment · view own appointments (newest first) · filter by status and visit type · cancel own `booked` appointments |
-| 👩‍⚕️ **Doctor** | Log in · toggle availability · advance an appointment `booked → checked-in → in-consultation → completed` |
-| 🛡 **Admin** | Exists in the `User` enum only. No screens by design. |
+| 🧑‍⚕️ **Patient** | Register · log in · reset password · book · reschedule or cancel `booked` appointments · dummy pay · view notifications |
+| 👩‍⚕️ **Doctor** | Log in · toggle availability · view linked schedule queue · advance appointment `booked → checked-in → in-consultation → completed` |
+| 🛡 **Admin** | Manage users, doctors & doctor-user links, all appointments, dummy payments/refunds, notification logs, and system monitor (`/admin/*`) |
 
 **Highlights**
 
@@ -283,6 +284,27 @@ Base path: **`/api/v1`**
 
 </details>
 
+<details>
+<summary><b>Admin Extension endpoints (A01–A08)</b></summary>
+
+<br/>
+
+| Group | Endpoints | Role |
+|---|---|---|
+| **Health** | `GET /api/v1/health` (`{status, instanceId, uptimeSec}`) | public |
+| **Sessions & Reset** | `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/forgot-password`, `POST /auth/reset-password` | public |
+| **Doctor Queue** | `GET /doctor/appointments` | doctor |
+| **Reschedule** | `PATCH /appointments/:id/reschedule` | patient (owner) / admin |
+| **Notifications** | `GET /notifications/my`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all` | any authenticated |
+| **Dummy Payments** | `POST /payments`, `GET /payments/my` | patient |
+| **Admin Users** | `GET /admin/users`, `GET /admin/users/:id`, `POST /admin/users`, `PATCH /admin/users/:id`, `PATCH /admin/users/:id/status`, `POST /admin/users/:id/send-reset` | admin |
+| **Admin Doctors** | `GET /admin/doctors`, `POST /admin/doctors`, `PUT /admin/doctors/:id`, `DELETE /admin/doctors/:id`, `PATCH /admin/doctors/:id/link-user`, `DELETE /admin/doctors/:id/link-user` | admin |
+| **Admin Appointments** | `GET /admin/appointments`, `GET /admin/appointments/:id`, `PATCH /admin/appointments/:id/cancel`, `PATCH /admin/appointments/:id/status` | admin |
+| **Admin Payments & Logs** | `GET /admin/payments`, `POST /admin/payments/:id/refund`, `PATCH /admin/payments/:id/mark-paid`, `GET /admin/notifications` | admin |
+| **Admin Monitor** | `GET /admin/stats`, `GET /admin/system`, `POST /admin/system/cache/clear` | admin |
+
+</details>
+
 ---
 
 ## ⚡ Caching
@@ -335,6 +357,9 @@ The request-logger line for the `POST` must appear **before** `[REMINDER] done`.
 | `/book` | **BookAppointmentPage** | Controlled form (doctor, date, slot, visit type). Live *Payable fee* derived in render. Shows `appointmentNo` on success or the server error message |
 | `/my-appointments` | **MyAppointmentsPage** | Loading indicator, error text *"Unable to load your appointments. Please try again."*, status and visit-type filters that combine client-side with no extra request |
 | `/doctor` | **DoctorPanel** | `React.lazy` + `Suspense` (fallback *"Loading doctor tools…"*). Non-doctors are redirected to `/my-appointments` |
+| `/notifications` | **NotificationsPage** | Paginated notification inbox with mark-read controls + NavBar `NotificationBell` |
+| `/forgot-password`, `/reset-password/:token` | **Forgot/ResetPasswordPage** | Dummy password reset flow showing `resetLink` when `DEMO_MODE=true` |
+| `/admin/*` | **AdminPanel** | `React.lazy` + `Suspense` admin shell (`Dashboard`, `Users`, `Doctors`, `Appointments`, `Payments`, `Notifications`, `System`) |
 
 Shared pieces: **NavBar** (Link-based), **ProtectedRoute** (redirects to `/` without a token), **AuthContext** `{ user, token, role, login(), logout() }`, **AppointmentCard** (presentational).
 
@@ -363,12 +388,14 @@ Shared pieces: **NavBar** (Link-based), **ProtectedRoute** (redirects to `/` wit
 | `middleware/authorize.js` | `authorize(...roles)` role gate (403) |
 | `middleware/validateAppointment.js` | Rejects bad booking input with 400 before any DB call |
 | `middleware/errorHandler.js` | 404 handler + global error handler (registered last, no stack) |
-| `models/` | `User`, `Doctor`, `Appointment` |
-| `routes/` + `services/` | Auth, doctors, appointments (thin routes → services) |
-| `config/` + `utils/` | Env config, DB pool, `node-cache`, `AppError`, `rateLimiter` |
+| `models/` | `User`, `Doctor`, `Appointment`, `Notification`, `Payment`, `RefreshToken`, `PasswordReset` |
+| `routes/` + `services/` | Auth, doctors, appointments, notifications, payments, tokens, password reset, dummy providers |
+| `controllers/admin/` | `users`, `doctors`, `appointments`, `notifications`, `payments`, `stats`, `system` |
+| `cache/` + `queue/` | `cacheAdapter` (`node` / `redis-dummy`), in-memory `jobQueue` (3 retries + dead-letter) |
+| `config/` + `utils/` | Env config, DB pool, `AppError`, `rateLimiter`, `paginate`, `escapeRegex` |
 | `events/appointmentEvents.js` | Shared `EventEmitter` instance |
-| `listeners/reminderListener.js` | Simulated SMS reminder |
-| `scripts/seed.js` | Seeds 4 doctors, 35 patients, 150 appointments, and 1 doctor user |
+| `listeners/` | `reminderListener.js` (2s simulated SMS), `notificationListener.js` (in-app + queued SMS) |
+| `scripts/` | `seed.js`, `seedAdmin.js`, `backfillSlotLock.js`, `simulateInstances.js`, `dummyLb.js` |
 
 ---
 
@@ -396,10 +423,52 @@ cd itue301-exam-24DCS088-5CSE2A
 </details>
 
 <details>
+<summary><b>Admin Extension endpoints (A01–A08)</b></summary>
+
+<br/>
+
+| Group | Endpoints | Role |
+|---|---|---|
+| **Health** | `GET /api/v1/health` (`{status, instanceId, uptimeSec}`) | public |
+| **Sessions & Reset** | `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/forgot-password`, `POST /auth/reset-password` | public |
+| **Doctor Queue** | `GET /doctor/appointments` | doctor |
+| **Reschedule** | `PATCH /appointments/:id/reschedule` | patient (owner) / admin |
+| **Notifications** | `GET /notifications/my`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all` | any authenticated |
+| **Dummy Payments** | `POST /payments`, `GET /payments/my` | patient |
+| **Admin Users** | `GET /admin/users`, `GET /admin/users/:id`, `POST /admin/users`, `PATCH /admin/users/:id`, `PATCH /admin/users/:id/status`, `POST /admin/users/:id/send-reset` | admin |
+| **Admin Doctors** | `GET /admin/doctors`, `POST /admin/doctors`, `PUT /admin/doctors/:id`, `DELETE /admin/doctors/:id`, `PATCH /admin/doctors/:id/link-user`, `DELETE /admin/doctors/:id/link-user` | admin |
+| **Admin Appointments** | `GET /admin/appointments`, `GET /admin/appointments/:id`, `PATCH /admin/appointments/:id/cancel`, `PATCH /admin/appointments/:id/status` | admin |
+| **Admin Payments & Logs** | `GET /admin/payments`, `POST /admin/payments/:id/refund`, `PATCH /admin/payments/:id/mark-paid`, `GET /admin/notifications` | admin |
+| **Admin Monitor** | `GET /admin/stats`, `GET /admin/system`, `POST /admin/system/cache/clear` | admin |
+
+</details>
+
+<details>
 <summary><b>Option B: Local mongod</b></summary>
 
 1. Install MongoDB Community Edition and start it (`mongod`).
 2. Use `MONGO_URI=mongodb://127.0.0.1:27017/medislot`.
+
+</details>
+
+<details>
+<summary><b>Admin Extension endpoints (A01–A08)</b></summary>
+
+<br/>
+
+| Group | Endpoints | Role |
+|---|---|---|
+| **Health** | `GET /api/v1/health` (`{status, instanceId, uptimeSec}`) | public |
+| **Sessions & Reset** | `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/forgot-password`, `POST /auth/reset-password` | public |
+| **Doctor Queue** | `GET /doctor/appointments` | doctor |
+| **Reschedule** | `PATCH /appointments/:id/reschedule` | patient (owner) / admin |
+| **Notifications** | `GET /notifications/my`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all` | any authenticated |
+| **Dummy Payments** | `POST /payments`, `GET /payments/my` | patient |
+| **Admin Users** | `GET /admin/users`, `GET /admin/users/:id`, `POST /admin/users`, `PATCH /admin/users/:id`, `PATCH /admin/users/:id/status`, `POST /admin/users/:id/send-reset` | admin |
+| **Admin Doctors** | `GET /admin/doctors`, `POST /admin/doctors`, `PUT /admin/doctors/:id`, `DELETE /admin/doctors/:id`, `PATCH /admin/doctors/:id/link-user`, `DELETE /admin/doctors/:id/link-user` | admin |
+| **Admin Appointments** | `GET /admin/appointments`, `GET /admin/appointments/:id`, `PATCH /admin/appointments/:id/cancel`, `PATCH /admin/appointments/:id/status` | admin |
+| **Admin Payments & Logs** | `GET /admin/payments`, `POST /admin/payments/:id/refund`, `PATCH /admin/payments/:id/mark-paid`, `GET /admin/notifications` | admin |
+| **Admin Monitor** | `GET /admin/stats`, `GET /admin/system`, `POST /admin/system/cache/clear` | admin |
 
 </details>
 
@@ -439,6 +508,16 @@ Open the Vite URL, register as a patient, and book your first slot.
 | `SEED_DOCTOR_EMAIL` | backend | Seeded doctor login email |
 | `SEED_DOCTOR_PASSWORD` | backend | Seeded doctor login password |
 | `SEED_PATIENT_PASSWORD` | backend | Shared password for seeded patient accounts |
+| `ADMIN_SEED_EMAIL` | backend | Admin login email (used by `npm run seed:admin`) |
+| `ADMIN_SEED_PASSWORD` | backend | Admin login password (used by `npm run seed:admin`) |
+| `DEMO_MODE` | backend | Enables demo banners and returns `resetLink` in forgot-password (`true`/`false`) |
+| `FRONTEND_URL` | backend | Base URL used inside dummy password-reset links |
+| `REFRESH_TOKEN_DAYS` | backend | Refresh token lifetime in days (default `7`) |
+| `RESET_TOKEN_MINUTES` | backend | Password reset token lifetime in minutes (default `15`) |
+| `DUMMY_SMS_DELAY_MS` | backend | Simulated SMS latency in ms (default `2000`) |
+| `DUMMY_PAYMENT_DELAY_MS` | backend | Simulated payment latency in ms (default `1500`) |
+| `CACHE_DRIVER` | backend | `node` (exam default) or `redis-dummy` |
+| `INSTANCE_ID` | backend | Instance label for logs, `/api/v1/health`, and `X-Instance-Id` |
 | `VITE_API_URL` | frontend | Backend base URL |
 | `VITE_USE_MOCKS` | frontend | Enable local mock data (`true`/`false`) |
 
@@ -450,32 +529,44 @@ Commit **`.env.example`** only. Never commit `.env`.
 
 ```text
 itue301-exam-24DCS088-5CSE2A/
+├── .github/workflows/ci.yml  # CI typecheck, test, build, dummy deploy
 ├── backend/
-│   ├── config/               # env config, db connection, node-cache instance
+│   ├── cache/                # cacheAdapter, nodeCacheAdapter, redisDummyAdapter
+│   ├── config/               # env config, db connection, cache compatibility wrapper
+│   ├── controllers/admin/    # users, doctors, appointments, notifications, payments, stats, system
 │   ├── events/               # appointmentEvents.js (shared EventEmitter)
-│   ├── listeners/            # reminderListener.js
-│   ├── middleware/           # requestLogger, authGuard, authorize,
-│   │                         # validateAppointment, errorHandler
-│   ├── models/               # User, Doctor, Appointment
-│   ├── routes/               # Express routers + single route registry
-│   ├── services/             # Business logic per module
-│   ├── utils/                # AppError, rateLimiter
-│   ├── scripts/seed.js       # Seeds 4 doctors, 35 patients, 150 appointments
-│   ├── tests/                # Unit, integration, and security test suites
+│   ├── listeners/            # reminderListener.js, notificationListener.js
+│   ├── middleware/           # requestLogger, authGuard, authorize, validateAppointment, errorHandler
+│   ├── models/               # User, Doctor, Appointment, Notification, Payment, RefreshToken, PasswordReset
+│   ├── queue/                # jobQueue.js (in-memory FIFO with retries + dead-letter)
+│   ├── routes/               # auth, doctors, doctor, appointments, notifications, payments, admin
+│   ├── services/             # Business logic + dummy/{smsProvider, emailProvider, paymentGateway}
+│   ├── utils/                # AppError, rateLimiter, paginate, escapeRegex
+│   ├── scripts/              # seed.js, seedAdmin.js, backfillSlotLock.js, simulateInstances.js, dummyLb.js
+│   ├── tests/                # Unit, integration, security, and A02–A08 test suites
+│   ├── Dockerfile
+│   ├── tsconfig.json         # checkJs JSDoc typecheck config
 │   ├── app.js
 │   ├── server.js
 │   └── .env.example
 ├── frontend/
 │   ├── src/
-│   │   ├── components/       # ui/ primitives + layout/ (Nav, Shell, ProtectedRoute, ErrorBoundary)
-│   │   ├── context/          # AuthContext
-│   │   ├── lib/              # api/ client, modules.js registry, format.js
+│   │   ├── components/       # ui/, layout/, admin/, NotificationBell, PayDummyModal, RescheduleModal, PaymentBadge, DemoBanner
+│   │   ├── constants/        # statusColors.js
+│   │   ├── context/          # AuthContext (access + refresh rotation)
+│   │   ├── hooks/            # usePaginatedFetch.js
+│   │   ├── lib/              # api/, api.js, modules.js, format.js
 │   │   ├── modules/          # auth/, appointments/, doctor/ (lazy DoctorPanel)
+│   │   ├── pages/            # ForgotPasswordPage, ResetPasswordPage, NotificationsPage, admin/ (lazy AdminPanel)
 │   │   ├── styles/           # tokens.css, base.css, ui.css, layout.css
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── tests/                # Frontend unit tests
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   ├── tsconfig.json         # checkJs JSDoc typecheck config
 │   └── .env.example
+├── docker-compose.yml
 ├── tests/e2e/                # Post-merge black-box smoke & contract suite
 └── README.md
 ```
@@ -538,7 +629,9 @@ MediSlot keeps the API **stateless** (no sessions, identity travels in the JWT),
 ## 🛡 Security Checklist
 
 - [x] Passwords hashed with **bcrypt**, `select: false`, never returned
-- [x] **JWT** with 1 hour expiry, secret from `.env`
+- [x] **JWT** with 1 hour expiry, `HS256` pinning, and SHA-256 hashed refresh token rotation with reuse detection
+- [x] Security headers (`CSP`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`) and auth rate limiting
+- [x] Partial unique slot index + `slotLock` blocking concurrent double-booking races (`409`)
 - [x] `role` **never accepted from the client** on register
 - [x] Server-computed `fee`. Client value ignored
 - [x] No hardcoded credentials. `.env` git-ignored, `.env.example` committed
