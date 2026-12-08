@@ -7,6 +7,7 @@ const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
 const AppError = require('../utils/AppError');
 const appointmentEvents = require('../events/appointmentEvents');
+const paymentService = require('./paymentService');
 
 const NEXT = { booked: 'checked-in', 'checked-in': 'in-consultation', 'in-consultation': 'completed' };
 const SLOTS = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30'];
@@ -74,6 +75,7 @@ exports.cancel = async (id, user) => {
   a.status = 'cancelled';
   a.slotLock = undefined;
   await a.save();
+  await paymentService.refundForAppointment(a._id, a.appointmentNo).catch(() => {});
   const populated = await a.populate('doctorId', 'name specialization');
   appointmentEvents.emit('appointment-cancelled', {
     appointmentId: a._id,

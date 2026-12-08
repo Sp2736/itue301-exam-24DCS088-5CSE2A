@@ -1,12 +1,15 @@
 /**
- * MyAppointmentsPage — Patient appointment list with client-side filters, cancel, and reschedule
- * Owner: M04, A05 | Used by: App.jsx
+ * MyAppointmentsPage — Patient appointment list with filters, cancel, reschedule, and payment status
+ * Owner: M04, A05, A07 | Used by: App.jsx
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { EmptyState, ErrorState, Input, Skeleton, useToast } from '../../components/ui';
+import { Button, EmptyState, ErrorState, Input, Skeleton, useToast } from '../../components/ui';
+import PayDummyModal from '../../components/PayDummyModal';
+import PaymentBadge from '../../components/PaymentBadge';
 import RescheduleModal from '../../components/RescheduleModal';
 import { useAuth } from '../../context/AuthContext';
+import { apiFetch } from '../../lib/api';
 import { STATUSES, VISIT_TYPES } from '../../lib/format';
 import AppointmentCard from './AppointmentCard';
 import { useMyAppointments } from './useMyAppointments';
@@ -19,6 +22,22 @@ export default function MyAppointmentsPage() {
   const [status, setStatus] = useState('');
   const [visit, setVisit] = useState('');
   const [rescheduleTarget, setRescheduleTarget] = useState(null);
+  const [payTarget, setPayTarget] = useState(null);
+  const [payMap, setPayMap] = useState({});
+
+  useEffect(() => {
+    if (isDoctor) return;
+    apiFetch('/api/v1/payments/my?limit=50')
+      .then((res) => {
+        const next = {};
+        for (const p of res.data || []) {
+          const aid = p.appointmentId?._id || p.appointmentId;
+          if (aid && (!next[aid] || p.status === 'paid' || p.status === 'refunded')) next[aid] = p.status;
+        }
+        setPayMap(next);
+      })
+      .catch(() => {});
+  }, [isDoctor, items.length]);
 
   if (isDoctor) {
     return (
@@ -39,6 +58,7 @@ export default function MyAppointmentsPage() {
     const target = items.find((a) => a.appointmentNo === appointmentNo);
     try {
       await cancel(target._id);
+      if (payMap[target._id] === 'paid') setPayMap((m) => ({ ...m, [target._id]: 'refunded' }));
       toast('Appointment cancelled.', 'success');
     } catch (err) {
       toast(err.message, 'error');
@@ -71,18 +91,25 @@ export default function MyAppointmentsPage() {
       {!loading && !error && shown.length > 0 && (
         <div className="grid">
           {shown.map((a) => (
-            <AppointmentCard
-              key={a._id}
-              appointmentNo={a.appointmentNo}
-              doctorName={a.doctorId?.name || 'Removed doctor'}
-              date={a.date}
-              timeSlot={a.timeSlot}
-              visitType={a.visitType}
-              status={a.status}
-              fee={a.fee}
-              onCancel={onCancel}
-              onReschedule={onReschedule}
-            />
+            <div key={a._id} className="stack" style={{ gap: 'var(--space-2)' }}>
+              <AppointmentCard
+                appointmentNo={a.appointmentNo}
+                doctorName={a.doctorId?.name || 'Removed doctor'}
+                date={a.date}
+                timeSlot={a.timeSlot}
+                visitType={a.visitType}
+                status={a.status}
+                fee={a.fee}
+                onCancel={onCancel}
+                onReschedule={onReschedule}
+              />
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <PaymentBadge status={payMap[a._id]} />
+                {a.status === 'booked' && payMap[a._id] !== 'paid' && (
+                  <Button variant="secondary" onClick={() => setPayTarget(a)}>Pay ₹{a.fee}</Button>
+                )}
+              </div>
+            </div>
           ))}
         </div>
       )}
@@ -91,6 +118,12 @@ export default function MyAppointmentsPage() {
         appointment={rescheduleTarget}
         onSuccess={(updated) => { patchItem(updated); toast('Appointment rescheduled.', 'success'); }}
         onClose={() => setRescheduleTarget(null)}
+      />
+      <PayDummyModal
+        open={!!payTarget}
+        appointment={payTarget}
+        onSuccess={(p) => { setPayMap((m) => ({ ...m, [payTarget._id]: p.status })); toast('Payment updated.', 'success'); }}
+        onClose={() => setPayTarget(null)}
       />
     </section>
   );
