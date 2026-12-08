@@ -6,6 +6,6 @@ const mongoose = require('mongoose');
 const { mongoUri } = require('./index');
 
 module.exports = async () => {
-  await mongoose.connect(mongoUri, { maxPoolSize: 10 });
+  await mongoose.connect(mongoUri, /** @type {any} */ ({ maxPoolSize: 10 }));
   console.log('[DB] connected');
 };

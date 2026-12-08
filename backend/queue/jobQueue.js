@@ -80,5 +80,5 @@ class InMemoryJobQueue {
   }
 }
 
-module.exports = new InMemoryJobQueue();
-module.exports.InMemoryJobQueue = InMemoryJobQueue;
+const defaultQueue = new InMemoryJobQueue();
+module.exports = Object.assign(defaultQueue, { InMemoryJobQueue });

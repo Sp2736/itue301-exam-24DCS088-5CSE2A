@@ -9,6 +9,7 @@
     "seed": "node scripts/seed.js",
     "seed:admin": "node scripts/seedAdmin.js",
     "lint": "node --check server.js",
+    "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
@@ -19,5 +20,9 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.2",
     "node-cache": "^5.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }

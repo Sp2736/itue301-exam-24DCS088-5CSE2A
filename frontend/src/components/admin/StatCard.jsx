@@ -4,7 +4,7 @@
  */
 import { Card } from '../ui';
 
-export default function StatCard({ label, value, hint }) {
+export default function StatCard({ label, value, hint = '' }) {
   return (
     <Card as="article">
       <p className="appt__meta" style={{ marginTop: 0 }}>{label}</p>

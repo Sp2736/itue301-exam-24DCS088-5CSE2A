@@ -15,7 +15,7 @@ const safeUser = (u) => ({ _id: u._id, id: u._id, name: u.name, email: u.email, 
 
 /**
  * Issue a random refresh token and persist its SHA-256 hash.
- * @param {string} userId
+ * @param {any} userId
  * @returns {Promise<string>}
  */
 exports.issueRefreshToken = async (userId) => {
@@ -62,7 +62,7 @@ exports.revokeRefreshToken = async (rawToken) => {
 
 /**
  * Revoke all active refresh tokens for a user (used on deactivation or password reset).
- * @param {string} userId
+ * @param {any} userId
  */
 exports.revokeAllForUser = async (userId) => {
   await RefreshToken.updateMany({ userId, revokedAt: null }, { revokedAt: new Date() });

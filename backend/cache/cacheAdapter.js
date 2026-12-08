@@ -9,10 +9,10 @@ const redisDummyAdapter = require('./redisDummyAdapter');
 const active = cacheDriver === 'redis-dummy' ? redisDummyAdapter : nodeAdapter;
 
 module.exports = {
-  get: (...args) => active.get(...args),
-  set: (...args) => active.set(...args),
-  del: (...args) => active.del(...args),
-  flush: (...args) => active.flush(...args),
+  get: (key) => active.get(key),
+  set: (key, value, ttlSec) => active.set(key, value, ttlSec),
+  del: (key) => active.del(key),
+  flush: () => active.flush(),
   stats: () => active.stats(),
   DOCTORS_CACHE_KEY: 'doctors:all',
   DOCTORS_TTL_SECONDS: 60,
