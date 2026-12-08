@@ -82,3 +82,4 @@
 2026-12-08 15:22 | feature/admin-panel | 1e5d856 | merge: neumorphic clinical UI design
 2026-12-08 15:23 | feature/admin-panel | d58731a | docs(logs): record neumorphic UI commit and merge
 2026-12-08 15:30 | feature/admin-panel | 48f6a98 | asset(ui): place optimized site icons, manifest, and brand mark
+2026-12-08 15:35 | feature/admin-panel | a262d5e | chore(seed): expand dataset to 12 doctors, 80 patients, 400 appointments, payments, and notifications
