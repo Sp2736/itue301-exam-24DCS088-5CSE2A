@@ -478,7 +478,8 @@ cd itue301-exam-24DCS088-5CSE2A
 cd backend
 cp .env.example .env      # fill in MONGO_URI, JWT_SECRET, SEED_DOCTOR_PASSWORD
 npm install
-npm run seed              # 4 doctors (one unavailable) + 35 patients + 150 appointments + 1 doctor user
+npm run seed              # 12 doctors (3 linked, 2 unavailable) + 80 patients + 400 appointments + payments + notifications (4/35/150 on main)
+npm run seed:admin        # idempotent admin user + doctor linking
 npm start                 # or: node server.js
 ```
 

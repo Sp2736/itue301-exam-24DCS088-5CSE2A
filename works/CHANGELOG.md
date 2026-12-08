@@ -60,5 +60,10 @@ Verify: lint ✓ typecheck (BE+FE) ✓ build (200.33 kB main, 21.34 kB css, 5.05
 
 ### CHG-012 | 08-12-26 03:30 PM | agent: FRONTEND/ASSETS | module: UI/Branding | branch: feature/admin-panel
 What: Placed resized site icon assets from root `icon.png` into `frontend/public/` (`favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon.png` 512px) plus `site.webmanifest`, linked them in `frontend/index.html`, wired `BrandMark.jsx` + `.brand-mark` to use `/icon-192.png`, bumped login mark size to 48px, and removed the stray root `icon.png`.   Why: Serve optimized site favicons, web-app manifest icons, and brand mark natively from Vite `public/` and nginx.
-Files: frontend/public/{favicon-16x16,favicon-32x32,apple-touch-icon,icon-192,icon}.png, frontend/public/site.webmanifest, frontend/index.html, frontend/src/components/ui/BrandMark.jsx, frontend/src/modules/auth/LoginPage.jsx, frontend/src/styles/ui.css   Commit: feature/admin-panel (asset(ui): place optimized site icons, manifest, and brand mark)
+Files: frontend/public/{favicon-16x16,favicon-32x32,apple-touch-icon,icon-192,icon}.png, frontend/public/site.webmanifest, frontend/index.html, frontend/src/components/ui/BrandMark.jsx, frontend/src/modules/auth/LoginPage.jsx, frontend/src/styles/ui.css   Commit: 48f6a98
 Verify: typecheck ✓ build (200.15 kB main, 21.45 kB css) ✓ FE test 6/6 ✓ preview HTTP 200 probe ✓   Contract changes: none
+
+### CHG-013 | 08-12-26 03:35 PM | agent: BACKEND/SEED | module: M02, A01-A08 | branch: feature/admin-panel
+What: Expanded `backend/scripts/seed.js` on `feature/admin-panel` to dump 12 doctors (3 linked doctor users, 2 unavailable), 80 patients (`aarav.sharma1@medislot.test` with 14 all-status/visitType showcase bookings), 400 appointments (with `slotLock`, 24 today visits, 7-day history trend, rebook pairs), 322 dummy `Payment` records (`paid`/`refunded`/`pending`/`failed`), and 213 multi-channel `Notification` records, then seeded live MongoDB Atlas cleanly.   Why: Populate every patient, doctor, notification, payment, and admin view with rich verifiable data across all collections.
+Files: backend/scripts/seed.js, README.md, docs/DECISIONS.md   Commit: feature/admin-panel
+Verify: lint ✓ typecheck ✓ unit+int 22/22 ✓ seed + seed:admin ✓ live API stats/patient/doctor check ✓   Contract changes: none

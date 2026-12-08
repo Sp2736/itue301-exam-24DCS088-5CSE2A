@@ -1,6 +1,6 @@
 /**
- * Seed — Populates 4 Indian doctors (2M/2F), 35 patients, 1 doctor user, and 150 appointments
- * Owner: M02, M07 | Used by: npm run seed
+ * Seed — Populates 12 doctors (3 linked), 80 patients, 400 appointments, payments, and notifications
+ * Owner: M02, M07, A01-A08 | Used by: npm run seed
  */
 const bcrypt = require('bcrypt');
 const mongoose = require('mongoose');
@@ -8,24 +8,39 @@ const { mongoUri } = require('../config');
 const User = require('../models/User');
 const Doctor = require('../models/Doctor');
 const Appointment = require('../models/Appointment');
+const Payment = require('../models/Payment');
+const Notification = require('../models/Notification');
+const { makeSlotLock } = require('../services/appointmentService');
 
 const TIME_SLOTS = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30'];
 
+// Alphabetically Dr. Asha Mehta is first available doctor (linked to SEED_DOCTOR_EMAIL)
 const DOCTORS = [
-  { name: 'Dr. Rohan Shah', specialization: 'Cardiologist', consultationFee: 1500, isAvailable: true },
-  { name: 'Dr. Vikram Deshmukh', specialization: 'Orthopedic Surgeon', consultationFee: 1200, isAvailable: true },
-  { name: 'Dr. Asha Mehta', specialization: 'General Physician', consultationFee: 500, isAvailable: true },
+  { name: 'Dr. Asha Mehta', specialization: 'General Physician', consultationFee: 500, isAvailable: true, linkKey: 'mainDoctor' },
+  { name: 'Dr. Bhavesh Rana', specialization: 'Pediatrician', consultationFee: 700, isAvailable: true },
+  { name: 'Dr. Devika Menon', specialization: 'Gynecologist', consultationFee: 1100, isAvailable: true },
+  { name: 'Dr. Harshita Nair', specialization: 'Ophthalmologist', consultationFee: 850, isAvailable: true },
+  { name: 'Dr. Ishan Kulkarni', specialization: 'ENT Specialist', consultationFee: 750, isAvailable: true },
+  { name: 'Dr. Kavita Iyer', specialization: 'Neurologist', consultationFee: 1600, isAvailable: true },
+  { name: 'Dr. Manan Chawla', specialization: 'Dentist', consultationFee: 600, isAvailable: true },
   { name: 'Dr. Neha Patel', specialization: 'Dermatologist', consultationFee: 900, isAvailable: false },
+  { name: 'Dr. Pallavi Deshpande', specialization: 'Endocrinologist', consultationFee: 1300, isAvailable: true },
+  { name: 'Dr. Rohan Shah', specialization: 'Cardiologist', consultationFee: 1500, isAvailable: true, linkKey: 'rohan' },
+  { name: 'Dr. Siddharth Bose', specialization: 'Psychiatrist', consultationFee: 1400, isAvailable: false },
+  { name: 'Dr. Vikram Deshmukh', specialization: 'Orthopedic Surgeon', consultationFee: 1200, isAvailable: true, linkKey: 'vikram' },
 ];
 
-const PATIENT_NAMES = [
-  'Aarav Sharma', 'Vivaan Verma', 'Aditya Kulkarni', 'Vihaan Joshi', 'Arjun Nair',
-  'Sai Iyer', 'Reyansh Reddy', 'Krishna Rao', 'Ishaan Menon', 'Kabir Malhotra',
-  'Ananya Gupta', 'Diya Kapoor', 'Saanvi Chatterjee', 'Myra Banerjee', 'Aadhya Deshpande',
-  'Ira Sengupta', 'Meera Pillai', 'Kavya Subramanian', 'Riya Choudhary', 'Navya Agarwal',
-  'Rohan Bhatia', 'Karan Saxena', 'Siddharth Tiwari', 'Manish Mishra', 'Pranav Kulkarni',
-  'Tanvi Hegde', 'Nisha Gokhale', 'Pooja Shetty', 'Shruti Bansal', 'Sneha Trivedi',
-  'Devansh Parekh', 'Harshvardhan Parmar', 'Yash Chauhan', 'Nikhil Solanki', 'Zoya Khan',
+const FIRST_NAMES = [
+  'Aarav', 'Vivaan', 'Aditya', 'Vihaan', 'Arjun', 'Sai', 'Reyansh', 'Krishna', 'Ishaan', 'Kabir',
+  'Ananya', 'Diya', 'Saanvi', 'Myra', 'Aadhya', 'Ira', 'Meera', 'Kavya', 'Riya', 'Navya',
+  'Rohan', 'Karan', 'Siddharth', 'Manish', 'Pranav', 'Tanvi', 'Nisha', 'Pooja', 'Shruti', 'Sneha',
+  'Devansh', 'Harshvardhan', 'Yash', 'Nikhil', 'Zoya', 'Kunal', 'Aditi', 'Nandini', 'Gaurav', 'Tanya',
+];
+const LAST_NAMES = [
+  'Sharma', 'Verma', 'Kulkarni', 'Joshi', 'Nair', 'Iyer', 'Reddy', 'Rao', 'Menon', 'Malhotra',
+  'Gupta', 'Kapoor', 'Chatterjee', 'Banerjee', 'Deshpande', 'Sengupta', 'Pillai', 'Subramanian', 'Choudhary', 'Agarwal',
+  'Bhatia', 'Saxena', 'Tiwari', 'Mishra', 'Hegde', 'Gokhale', 'Shetty', 'Bansal', 'Trivedi', 'Parekh',
+  'Parmar', 'Chauhan', 'Solanki', 'Khan', 'Mehta', 'Patel', 'Bhatt', 'Desai', 'Sinha', 'Kamat',
 ];
 
 function utcMidnightOffset(dayOffset) {
@@ -34,41 +49,59 @@ function utcMidnightOffset(dayOffset) {
 }
 
 function buildScenarioPlan() {
-  // Total = 150 appointments: 98 past history, 12 today active clinic, 40 upcoming (incl. 5 rebooked-over-cancelled pairs)
   const scenarios = [];
-
-  // 1) Past history: 83 completed + 15 cancelled across -60..-1 days
-  for (let i = 0; i < 98; i++) {
-    const dayOffset = -60 + (i % 60);
-    const status = i % 7 === 0 && scenarios.filter((s) => s.status === 'cancelled').length < 15
-      ? 'cancelled'
-      : 'completed';
-    scenarios.push({ dayOffset, status, rebookPair: false });
-  }
-
-  // 2) Today (dayOffset = 0): mix of all 5 statuses across the clinic
-  const todayStatuses = [
-    'completed', 'completed', 'checked-in', 'checked-in', 'checked-in',
-    'in-consultation', 'in-consultation', 'in-consultation',
-    'booked', 'booked', 'booked', 'cancelled',
+  // 1) Patient #0 showcase: 14 appointments covering all 5 statuses & both visit types
+  const showcase = [
+    { dayOffset: 5, status: 'booked', forcePatient0: true, unpaidShowcase: true, visitType: 'in-person' },
+    { dayOffset: 3, status: 'booked', forcePatient0: true, unpaidShowcase: true, visitType: 'video' },
+    { dayOffset: 2, status: 'booked', forcePatient0: true, visitType: 'in-person' },
+    { dayOffset: 0, status: 'booked', forcePatient0: true, forceDocIdx: 0, visitType: 'video' },
+    { dayOffset: 0, status: 'checked-in', forcePatient0: true, forceDocIdx: 0, visitType: 'in-person' },
+    { dayOffset: 0, status: 'checked-in', forcePatient0: true, visitType: 'video' },
+    { dayOffset: 0, status: 'in-consultation', forcePatient0: true, forceDocIdx: 0, visitType: 'in-person' },
+    { dayOffset: -1, status: 'in-consultation', forcePatient0: true, visitType: 'video' },
+    { dayOffset: -2, status: 'in-consultation', forcePatient0: true, visitType: 'in-person' },
+    { dayOffset: -4, status: 'completed', forcePatient0: true, visitType: 'video' },
+    { dayOffset: -9, status: 'completed', forcePatient0: true, visitType: 'in-person' },
+    { dayOffset: -15, status: 'completed', forcePatient0: true, visitType: 'video' },
+    { dayOffset: -3, status: 'cancelled', forcePatient0: true, visitType: 'in-person' },
+    { dayOffset: 4, status: 'cancelled', forcePatient0: true, visitType: 'video' },
   ];
-  for (const status of todayStatuses) {
-    scenarios.push({ dayOffset: 0, status, rebookPair: false });
+  scenarios.push(...showcase);
+
+  // 2) Today's clinic queue (24 more -> ~28 total today across all doctors, 9 on Dr. Asha Mehta)
+  const todayStatuses = ['booked', 'checked-in', 'in-consultation', 'completed', 'booked', 'checked-in', 'in-consultation', 'cancelled'];
+  for (let i = 0; i < 24; i++) {
+    scenarios.push({ dayOffset: 0, status: todayStatuses[i % todayStatuses.length], forceDocIdx: i < 7 ? 0 : undefined });
   }
 
-  // 3) Future (+1..+21 days): 5 cancelled+rebooked pairs (10 records) + 25 booked + 5 cancelled = 40 records
-  for (let i = 0; i < 5; i++) {
-    const dayOffset = 2 + i * 3;
+  // 3) Last 7 days daily trend (days -6..-1) so Admin 7-day chart is rich
+  for (let d = -6; d <= -1; d++) {
+    const perDay = 8 + Math.abs(d);
+    for (let k = 0; k < perDay; k++) {
+      scenarios.push({ dayOffset: d, status: k % 7 === 0 ? 'cancelled' : 'completed' });
+    }
+  }
+
+  // 4) Deeper past history (-60..-7): 190 records
+  for (let i = 0; i < 190; i++) {
+    const dayOffset = -60 + (i % 54);
+    scenarios.push({ dayOffset, status: i % 8 === 0 ? 'cancelled' : 'completed' });
+  }
+
+  // 5) Cancelled + rebooked slot pairs (6 pairs = 12 records)
+  for (let i = 0; i < 6; i++) {
+    const dayOffset = 2 + i * 2;
     scenarios.push({ dayOffset, status: 'cancelled', rebookPair: true, pairId: i });
     scenarios.push({ dayOffset, status: 'booked', rebookPair: true, pairId: i });
   }
-  for (let i = 0; i < 30; i++) {
-    const dayOffset = 1 + (i % 21);
-    const status = i % 6 === 0 ? 'cancelled' : 'booked';
-    scenarios.push({ dayOffset, status, rebookPair: false });
-  }
 
-  return scenarios; // 98 + 12 + 40 = 150
+  // 6) Upcoming future bookings (+1..+25): fill cleanly up to 400 total
+  const remaining = Math.max(0, 400 - scenarios.length);
+  for (let i = 0; i < remaining; i++) {
+    scenarios.push({ dayOffset: 1 + (i % 25), status: i % 6 === 0 ? 'cancelled' : 'booked' });
+  }
+  return scenarios;
 }
 
 (async () => {
@@ -81,62 +114,59 @@ function buildScenarioPlan() {
   }
 
   await mongoose.connect(mongoUri);
-  await Appointment.syncIndexes();
+  await Promise.all([Appointment.syncIndexes(), Payment.syncIndexes()]);
 
-  // Reset doctors, seeded doctor user, seeded patients, and appointments cleanly
   await Promise.all([
+    Notification.deleteMany({}),
+    Payment.deleteMany({}),
     Appointment.deleteMany({}),
     Doctor.deleteMany({}),
-    User.deleteMany({ role: 'patient' }),
-    User.deleteOne({ email: doctorEmail }),
+    User.deleteMany({ role: { $in: ['patient', 'doctor'] } }),
   ]);
 
-  const doctors = await Doctor.insertMany(DOCTORS);
   const [doctorHash, patientHash] = await Promise.all([
     bcrypt.hash(doctorPassword, 10),
     bcrypt.hash(patientPassword, 10),
   ]);
 
-  await User.create({
-    name: 'Seed Doctor',
-    email: doctorEmail,
-    password: doctorHash,
-    phone: '9800000001',
-    role: 'doctor',
-  });
+  const doctorUsers = await User.insertMany([
+    { name: 'Dr. Asha Mehta (Account)', email: doctorEmail, password: doctorHash, phone: '9800000001', role: 'doctor' },
+    { name: 'Dr. Rohan Shah (Account)', email: 'rohan.shah@medislot.test', password: doctorHash, phone: '9800000002', role: 'doctor' },
+    { name: 'Dr. Vikram Deshmukh (Account)', email: 'vikram.deshmukh@medislot.test', password: doctorHash, phone: '9800000003', role: 'doctor' },
+  ]);
+  const linkMap = { mainDoctor: doctorUsers[0]._id, rohan: doctorUsers[1]._id, vikram: doctorUsers[2]._id };
 
-  const patientDocs = PATIENT_NAMES.map((rawName, idx) => {
-    const cleanName = rawName.replace(/([a-z])([A-Z])/g, '$1 $2');
-    const slug = cleanName.toLowerCase().replace(/\s+/g, '.');
+  const doctors = await Doctor.insertMany(DOCTORS.map(({ linkKey, ...rest }) => (
+    linkKey ? { ...rest, userId: linkMap[linkKey] } : rest
+  )));
+
+  const patientDocs = Array.from({ length: 80 }, (_, idx) => {
+    const first = FIRST_NAMES[idx % FIRST_NAMES.length];
+    const last = LAST_NAMES[(idx + Math.floor(idx / FIRST_NAMES.length) * 7) % LAST_NAMES.length];
+    const name = `${first} ${last}`;
+    const slug = `${first}.${last}`.toLowerCase();
     return {
-      name: cleanName,
+      name,
       email: `${slug}${idx + 1}@medislot.test`,
       password: patientHash,
-      phone: `98765432${String(idx + 1).padStart(2, '0')}`,
+      phone: `987654${String(1000 + idx).padStart(4, '0')}`,
       role: 'patient',
     };
   });
   const patients = await User.insertMany(patientDocs);
 
-  // Distribute 150 appointments across 35 patients (first 10 get 5, next 25 get 4 => 50 + 100 = 150)
-  const patientOrder = [];
-  patients.forEach((p, idx) => {
-    const count = idx < 10 ? 5 : 4;
-    for (let k = 0; k < count; k++) patientOrder.push(p);
-  });
-
   const scenarios = buildScenarioPlan();
-  const occupiedSlots = new Set(); // tracks active (non-cancelled) doctor+date+timeSlot keys
+  const occupiedSlots = new Set();
   const pairSlotMap = new Map();
   const baseTs = Date.now();
   const appointments = [];
 
   for (let i = 0; i < scenarios.length; i++) {
     const sc = scenarios[i];
-    const patient = patientOrder[i];
-    const doctorIdx = sc.rebookPair ? sc.pairId % doctors.length : i % doctors.length;
+    const patient = sc.forcePatient0 ? patients[0] : patients[1 + (i % (patients.length - 1))];
+    const doctorIdx = sc.forceDocIdx ?? (sc.rebookPair ? sc.pairId % doctors.length : i % doctors.length);
     const doctor = doctors[doctorIdx];
-    const visitType = i % 3 === 0 ? 'video' : 'in-person';
+    const visitType = sc.visitType || (i % 3 === 0 ? 'video' : 'in-person');
     const fee = visitType === 'video' ? Math.round(doctor.consultationFee * 0.8) : doctor.consultationFee;
 
     let dayOffset = sc.dayOffset;
@@ -149,9 +179,8 @@ function buildScenarioPlan() {
       date = shared.date;
       timeSlot = shared.timeSlot;
     } else {
-      // Find a free slot for active bookings so there are zero unintended active clashes
       let attempts = 0;
-      while (occupiedSlots.has(`${doctor._id}|${date.toISOString()}|${timeSlot}`) && attempts < 200) {
+      while (occupiedSlots.has(`${doctor._id}|${date.toISOString()}|${timeSlot}`) && attempts < 240) {
         slotIdx = (slotIdx + 1) % TIME_SLOTS.length;
         if (slotIdx === 0) {
           dayOffset += dayOffset < 0 ? -1 : 1;
@@ -160,14 +189,11 @@ function buildScenarioPlan() {
         timeSlot = TIME_SLOTS[slotIdx];
         attempts++;
       }
-      if (sc.rebookPair) {
-        pairSlotMap.set(sc.pairId, { date, timeSlot });
-      }
+      if (sc.rebookPair) pairSlotMap.set(sc.pairId, { date, timeSlot });
     }
 
-    if (sc.status !== 'cancelled') {
-      occupiedSlots.add(`${doctor._id}|${date.toISOString()}|${timeSlot}`);
-    }
+    const active = sc.status !== 'cancelled';
+    if (active) occupiedSlots.add(`${doctor._id}|${date.toISOString()}|${timeSlot}`);
 
     appointments.push({
       appointmentNo: `MS${baseTs + i}${String(1000 + (i * 37) % 9000)}`,
@@ -178,23 +204,82 @@ function buildScenarioPlan() {
       visitType,
       fee,
       status: sc.status,
+      ...(active ? { slotLock: makeSlotLock(doctor._id, date, timeSlot) } : {}),
     });
   }
 
   const inserted = await Appointment.insertMany(appointments);
 
-  const byStatus = inserted.reduce((acc, a) => { acc[a.status] = (acc[a.status] || 0) + 1; return acc; }, {});
-  const byDoctor = inserted.reduce((acc, a) => {
-    const d = doctors.find((x) => String(x._id) === String(a.doctorId));
-    acc[d.name] = (acc[d.name] || 0) + 1;
-    return acc;
-  }, {});
-  const byVisit = inserted.reduce((acc, a) => { acc[a.visitType] = (acc[a.visitType] || 0) + 1; return acc; }, {});
+  // Build Payment records for realistic revenue/refund metrics and patient PaymentBadges
+  const methods = ['card', 'upi', 'cash-at-clinic'];
+  const paymentDocs = [];
+  for (let i = 0; i < inserted.length; i++) {
+    const a = inserted[i];
+    const sc = scenarios[i];
+    if (sc.unpaidShowcase) continue;
+    const method = methods[i % methods.length];
+    if (['completed', 'in-consultation', 'checked-in'].includes(a.status)) {
+      paymentDocs.push({
+        appointmentId: a._id, patientId: a.patientId, amount: a.fee, method, status: 'paid',
+        transactionId: `TXN${baseTs + i}`, last4: method === 'card' ? '4242' : undefined, paidAt: a.date,
+      });
+    } else if (a.status === 'cancelled' && i % 2 === 0) {
+      paymentDocs.push({
+        appointmentId: a._id, patientId: a.patientId, amount: a.fee, method, status: 'refunded',
+        transactionId: `TXN${baseTs + i}`, refundedAt: new Date(),
+      });
+    } else if (a.status === 'booked' && i % 3 !== 0) {
+      const status = i % 9 === 0 ? 'failed' : (method === 'cash-at-clinic' ? 'pending' : 'paid');
+      paymentDocs.push({
+        appointmentId: a._id, patientId: a.patientId, amount: a.fee, method, status,
+        transactionId: status === 'paid' ? `TXN${baseTs + i}` : undefined,
+        failureReason: status === 'failed' ? 'Simulated card declined' : undefined,
+        paidAt: status === 'paid' ? new Date() : undefined,
+      });
+    }
+  }
+  const insertedPayments = await Payment.insertMany(paymentDocs);
 
-  console.log(`[SEED] Doctors: ${doctors.length} | Patients: ${patients.length} | Appointments: ${inserted.length}`);
-  console.log('[SEED] By doctor:', byDoctor);
-  console.log('[SEED] By status:', byStatus);
-  console.log('[SEED] By visitType:', byVisit);
+  // Build Notification records across patients + sample patient & doctor inboxes
+  const patientById = new Map(patients.map((p) => [String(p._id), p]));
+  const notifDocs = [];
+  for (let i = 0; i < inserted.length; i++) {
+    const a = inserted[i];
+    const p = patientById.get(String(a.patientId));
+    const isPatient0 = String(a.patientId) === String(patients[0]._id);
+    if (!isPatient0 && i % 2 !== 0) continue;
+    const channel = i % 3 === 0 ? 'sms' : i % 3 === 1 ? 'email' : 'in-app';
+    const isRead = isPatient0 ? i >= 5 : i % 4 !== 0;
+    notifDocs.push({
+      userId: a.patientId,
+      channel,
+      type: a.status === 'cancelled' ? 'appointment-cancelled' : 'appointment-booked',
+      title: a.status === 'cancelled' ? `Cancelled ${a.appointmentNo}` : `Booked ${a.appointmentNo}`,
+      body: `Visit at ${a.timeSlot} (${a.visitType}) — status: ${a.status}.`,
+      to: channel === 'sms' ? `******${(p?.phone || '0000').slice(-4)}` : p?.email,
+      status: 'sent',
+      attempts: 1,
+      isRead,
+      sentAt: new Date(),
+    });
+  }
+  for (let k = 0; k < 6; k++) {
+    notifDocs.push({
+      userId: doctorUsers[0]._id,
+      channel: k % 2 === 0 ? 'in-app' : 'email',
+      type: 'appointment-booked',
+      title: `Queue update #${k + 1}`,
+      body: `Patient scheduled in today's clinic queue (${TIME_SLOTS[k]}).`,
+      to: doctorEmail,
+      status: 'sent',
+      attempts: 1,
+      isRead: k >= 3,
+      sentAt: new Date(),
+    });
+  }
+  const insertedNotifications = await Notification.insertMany(notifDocs);
+
+  console.log(`[SEED] Doctors: ${doctors.length} (3 linked) | Patients: ${patients.length} | Appointments: ${inserted.length} | Payments: ${insertedPayments.length} | Notifications: ${insertedNotifications.length}`);
   console.log(`[SEED] Sample patient login: ${patients[0].email}`);
   console.log(`[SEED] Sample doctor login: ${doctorEmail}`);
   await mongoose.disconnect();
