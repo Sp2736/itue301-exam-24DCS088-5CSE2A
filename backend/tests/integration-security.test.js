@@ -152,8 +152,16 @@ describe('HTTP Integration, Contract & Security Suite', () => {
     assert.equal(h.json.status, 'ok');
     assert.equal(h.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(h.headers.get('x-frame-options'), 'DENY');
+    assert.equal(h.headers.get('content-security-policy'), "default-src 'none'; frame-ancestors 'none'");
     assert.equal(h.headers.get('x-powered-by'), null);
     assert.ok(h.headers.get('x-request-id'));
+
+    const badJson = await fetch(`${baseUrl}/api/v1/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{invalid json',
+    });
+    assert.equal(badJson.status, 400);
 
     const envRes = await req('/.env');
     assert.equal(envRes.status, 404);
