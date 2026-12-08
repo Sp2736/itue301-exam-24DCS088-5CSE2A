@@ -1,6 +1,6 @@
 /**
- * Request — Shared HTTP fetch wrapper with auth hooks, timeout, and error normalization
- * Owner: M01 | Used by: lib/api/*
+ * Request — Shared HTTP fetch wrapper with auth hooks, single refresh-on-401, and timeout
+ * Owner: M01, A02 | Used by: lib/api/*, lib/api.js
  */
 const RAW_BASE = ((typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL) || 'http://localhost:5000').replace(/\/+$/, '');
 export const USE_MOCKS = typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_USE_MOCKS === 'true';
@@ -21,11 +21,23 @@ export class ApiError extends Error {
   }
 }
 
-// Auth hooks are set by AuthContext (token getter, 401 handler).
-const hooks = { getToken: () => null, onUnauthorized: () => {} };
+const hooks = { getToken: () => null, onRefresh: null, onUnauthorized: () => {} };
 export const setAuthHooks = (h) => Object.assign(hooks, h);
 
-export async function request(path, { method = 'GET', body, auth = true } = {}) {
+let refreshPromise = null;
+
+async function tryRefresh() {
+  if (typeof hooks.onRefresh !== 'function') return false;
+  if (!refreshPromise) {
+    refreshPromise = Promise.resolve()
+      .then(() => hooks.onRefresh())
+      .catch(() => false)
+      .finally(() => { refreshPromise = null; });
+  }
+  return refreshPromise;
+}
+
+export async function request(path, { method = 'GET', body, auth = true, _retried = false } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   const headers = { 'Content-Type': 'application/json' };
@@ -36,10 +48,13 @@ export async function request(path, { method = 'GET', body, auth = true } = {}) 
       method,
       headers,
       signal: controller.signal,
-      body: body ? JSON.stringify(body) : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      if (res.status === 401 && auth && !_retried && await tryRefresh()) {
+        return request(path, { method, body, auth, _retried: true });
+      }
       if (res.status === 401 && auth) hooks.onUnauthorized();
       throw new ApiError(res.status, data.message || 'Something went wrong.', data.errors || data.messages);
     }

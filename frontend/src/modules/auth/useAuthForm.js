@@ -29,7 +29,7 @@ export function useAuthForm() {
     try {
       if (isRegister) await authApi.register(values);
       const res = await authApi.login({ email: values.email, password: values.password });
-      login(res.token, res.user);
+      login(res.token, res.user, res.refreshToken);
       return res.user;
     } catch (err) {
       setError(err.message);

@@ -3,7 +3,7 @@
  * Owner: M01 | Used by: App.jsx
  */
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Button, Card, Input } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthForm, validate } from './useAuthForm';
@@ -49,6 +49,7 @@ export default function LoginPage() {
           {isRegister ? 'Log in instead' : 'Create an account'}
         </Button>
       </p>
+      {!isRegister && <p><Link to="/forgot-password">Forgot password?</Link></p>}
     </Card>
   );
 }

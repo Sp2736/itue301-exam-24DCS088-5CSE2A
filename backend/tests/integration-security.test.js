@@ -16,6 +16,7 @@ const { cache, DOCTORS_CACHE_KEY } = require('../config/cache');
 const User = require('../models/User');
 const Doctor = require('../models/Doctor');
 const Appointment = require('../models/Appointment');
+const RefreshToken = require('../models/RefreshToken');
 require('../listeners/reminderListener');
 
 let server;
@@ -53,6 +54,7 @@ describe('HTTP Integration, Contract & Security Suite', () => {
   const origApptCreate = Appointment.create;
   const origApptFind = Appointment.find;
   const origApptFindById = Appointment.findById;
+  const origRefreshCreate = RefreshToken.create;
 
   let doctorId;
   let doctorEmail = 'doctor@medislot.test';
@@ -118,6 +120,7 @@ describe('HTTP Integration, Contract & Security Suite', () => {
         },
       };
     };
+    RefreshToken.create = async (d) => ({ _id: 'rt1', ...d });
   });
 
   beforeEach(async () => {
@@ -143,6 +146,7 @@ describe('HTTP Integration, Contract & Security Suite', () => {
     Appointment.create = origApptCreate;
     Appointment.find = origApptFind;
     Appointment.findById = origApptFindById;
+    RefreshToken.create = origRefreshCreate;
     await new Promise((resolve) => server.close(resolve));
   });
 
