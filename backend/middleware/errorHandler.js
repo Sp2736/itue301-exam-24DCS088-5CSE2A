@@ -13,7 +13,8 @@ module.exports = {
       return res.status(400).json({ success: false, message: 'Validation failed', messages, errors: messages });
     }
     if (err.code === 11000) {
-      const msg = err.keyPattern && err.keyPattern.timeSlot ? 'Slot already booked' : 'Duplicate value already exists';
+      const kp = err.keyPattern || {};
+      const msg = kp.timeSlot || kp.slotLock ? 'Slot already booked' : 'Duplicate value already exists';
       return res.status(409).json({ success: false, message: msg });
     }
     if (err.name === 'CastError') {

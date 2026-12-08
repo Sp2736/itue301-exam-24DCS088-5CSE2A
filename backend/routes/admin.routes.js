@@ -7,6 +7,7 @@ const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const users = require('../controllers/admin/users.controller');
 const doctors = require('../controllers/admin/doctors.controller');
+const appointments = require('../controllers/admin/appointments.controller');
 
 r.use(authGuard, authorize('admin'));
 
@@ -23,5 +24,10 @@ r.put('/doctors/:id', doctors.updateDoctor);
 r.delete('/doctors/:id', doctors.deleteDoctor);
 r.patch('/doctors/:id/link-user', doctors.linkUser);
 r.delete('/doctors/:id/link-user', doctors.unlinkUser);
+
+r.get('/appointments', appointments.listAppointments);
+r.get('/appointments/:id', appointments.getAppointment);
+r.patch('/appointments/:id/cancel', appointments.cancelAppointment);
+r.patch('/appointments/:id/status', appointments.advanceAppointment);
 
 module.exports = r;
