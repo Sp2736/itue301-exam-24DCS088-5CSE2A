@@ -1,0 +1,72 @@
+# deps & build output
+node_modules/
+.pnp.*
+dist/
+build/
+out/
+.next/
+.nuxt/
+.svelte-kit/
+.vite/
+.turbo/
+.cache/
+coverage/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+target/
+
+# env, secrets, keys  (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+*credentials*.env
+*.pem
+*.key
+*.p12
+*.crt
+secrets/
+service-account*.json
+*credentials*.json
+
+# logs, temp, reports
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+tmp/
+temp/
+.tmp/
+playwright-report/
+test-results/
+junit*.xml
+lcov.info
+
+# local data & uploads
+*.sqlite
+*.sqlite3
+*.db
+dump*.sql
+*.bak
+uploads/
+storage/
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# deploy tooling local state
+.vercel/
+.netlify/
+.supabase/
+.render/
+.wrangler/
