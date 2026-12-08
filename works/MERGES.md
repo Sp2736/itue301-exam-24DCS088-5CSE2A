@@ -35,3 +35,6 @@ Conflicts: none   Post-merge tests: TEST-006 PASS
 
 ### MRG-012 | 2026-12-08 15:25 | admin/A01..A10 → feature/admin-panel | merge commit: 051b6e6
 Conflicts: none   Post-merge tests: TEST-007 PASS
+
+### MRG-013 | 2026-12-08 15:22 | design/neumorphism → feature/admin-panel | merge commit: 1e5d856
+Conflicts: none   Post-merge tests: TEST-009 PASS

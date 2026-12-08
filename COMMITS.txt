@@ -21,6 +21,7 @@
 19 | admin/A08-dashboard-system| A08 Dashboard & Cache        | ADMIN-PANEL             | 18 | [x]
 20 | admin/A09-tooling         | A09 Typecheck, Docker & CI   | ADMIN-PANEL             | 19 | [x]
 21 | admin/A10-docs            | A10 Docs & Viva Evidence     | ADMIN-PANEL             | 20 | [x]
+22 | design/neumorphism        | Soft Teal-Grey Neumorphic UI | DESIGN-NEUMORPHISM      | 21 | [x]
 
 # COMMIT LOG (append only): <date time> | <branch> | <hash> | <type(scope): subject>
 2026-12-08 13:52 | main | 7033ced | chore: initialize project directory structure
@@ -76,3 +77,6 @@
 2026-12-08 14:56 | feature/admin-panel | 051b6e6 | merge: A10 Docs and Evidence
 2026-12-08 14:57 | feature/admin-panel | 38f20f6 | chore(a07-payments): remove duplicate appointmentId index option
 2026-12-08 14:58 | feature/admin-panel | 43bf922 | docs(readme): document admin extension endpoints, layout, config, and security
+2026-12-08 15:04 | feature/admin-panel | 1533baa | docs(logs): add tracked project logs, decisions, contracts, and commit history
+2026-12-08 15:21 | design/neumorphism | 2e2bf8a | style(ui): apply soft teal-grey neumorphic clinical design
+2026-12-08 15:22 | feature/admin-panel | 1e5d856 | merge: neumorphic clinical UI design
