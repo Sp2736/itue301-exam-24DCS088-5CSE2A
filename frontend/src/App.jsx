@@ -15,6 +15,7 @@ import BookAppointmentPage from './modules/appointments/BookAppointmentPage';
 import MyAppointmentsPage from './modules/appointments/MyAppointmentsPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+import NotificationsPage from './pages/NotificationsPage';
 
 // Page per registry key. DoctorPanel and AdminPanel are lazy-loaded chunks.
 const DoctorPanel = lazy(() => import('./modules/doctor/DoctorPanel'));
@@ -37,6 +38,7 @@ export default function App() {
               <Route key={m.id} path={m.path}
                 element={m.auth ? <ProtectedRoute roles={m.roles}>{PAGES[m.key]}</ProtectedRoute> : PAGES[m.key]} />
             ))}
+            <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
             <Route path="*" element={<NotFound />} />
