@@ -27,10 +27,13 @@ exports.list = async () => {
  * @returns {Promise<object>} Updated doctor document
  * @throws {AppError} 400 on invalid id, 404 if doctor not found
  */
-exports.toggle = async (id) => {
+exports.toggle = async (id, user) => {
   if (!mongoose.isValidObjectId(id)) throw new AppError(400, 'Invalid doctor id');
   const d = await Doctor.findById(id);
   if (!d) throw new AppError(404, 'Doctor not found');
+  if (d.userId && user && user.role !== 'admin' && String(d.userId) !== String(user.id)) {
+    throw new AppError(403, 'Forbidden');
+  }
   d.isAvailable = !d.isAvailable;
   await d.save();
   cache.del(DOCTORS_CACHE_KEY);

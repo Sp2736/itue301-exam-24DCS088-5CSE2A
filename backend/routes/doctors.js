@@ -21,7 +21,7 @@ r.get('/', async (req, res, next) => {
 // PATCH /api/v1/doctors/:id (doctor or admin, invalidates cache)
 r.patch('/:id', authGuard, authorize('doctor', 'admin'), async (req, res, next) => {
   try {
-    res.json({ success: true, data: await s.toggle(req.params.id) });
+    res.json({ success: true, data: await s.toggle(req.params.id, req.user) });
   } catch (e) {
     next(e);
   }

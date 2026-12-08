@@ -67,10 +67,16 @@ exports.cancel = async (id, user) => {
  * Advance an appointment to its next legal status.
  * @param {string} id
  */
-exports.advance = async (id) => {
+exports.advance = async (id, user) => {
   checkId(id);
   const a = await Appointment.findById(id);
   if (!a) throw new AppError(404, 'Appointment not found');
+  if (user && user.role !== 'admin') {
+    const doc = await Doctor.findById(a.doctorId).lean();
+    if (doc && doc.userId && String(doc.userId) !== String(user.id)) {
+      throw new AppError(403, 'Forbidden');
+    }
+  }
   const next = NEXT[a.status];
   if (!next) throw new AppError(400, `Cannot advance from ${a.status}`);
   a.status = next;

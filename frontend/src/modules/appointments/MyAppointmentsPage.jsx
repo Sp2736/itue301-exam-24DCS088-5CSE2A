@@ -69,7 +69,7 @@ export default function MyAppointmentsPage() {
             <AppointmentCard
               key={a._id}
               appointmentNo={a.appointmentNo}
-              doctorName={a.doctorId?.name}
+              doctorName={a.doctorId?.name || 'Removed doctor'}
               date={a.date}
               timeSlot={a.timeSlot}
               visitType={a.visitType}
