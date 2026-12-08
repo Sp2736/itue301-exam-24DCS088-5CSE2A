@@ -203,7 +203,7 @@ erDiagram
 | **Doctor** | `consultationFee` min 100, max 5000 · `isAvailable` defaults to `true` |
 | **Appointment** | `appointmentNo` = `"MS" + timestamp + random digits` · `date` stored at **midnight UTC** · slots are 30-minute steps from `09:00` to `12:30` |
 
-**Indexes on `Appointment`:** `{ doctorId: 1, date: 1, timeSlot: 1 }` (clash check) and `{ patientId: 1, date: -1 }` (my appointments, newest first).
+**Indexes on `Appointment`:** unique partial index `{ doctorId: 1, date: 1, timeSlot: 1 }` (active statuses `booked`, `checked-in`, `in-consultation`, `completed`) and `{ patientId: 1, date: -1 }` (my appointments, newest first).
 
 ---
 
@@ -364,10 +364,11 @@ Shared pieces: **NavBar** (Link-based), **ProtectedRoute** (redirects to `/` wit
 | `middleware/validateAppointment.js` | Rejects bad booking input with 400 before any DB call |
 | `middleware/errorHandler.js` | 404 handler + global error handler (registered last, no stack) |
 | `models/` | `User`, `Doctor`, `Appointment` |
-| `routes/` + `controllers/` | Auth, doctors, appointments |
+| `routes/` + `services/` | Auth, doctors, appointments (thin routes → services) |
+| `config/` + `utils/` | Env config, DB pool, `node-cache`, `AppError`, `rateLimiter` |
 | `events/appointmentEvents.js` | Shared `EventEmitter` instance |
 | `listeners/reminderListener.js` | Simulated SMS reminder |
-| `seed.js` | Seeds doctors and one doctor user |
+| `scripts/seed.js` | Seeds 4 doctors, 35 patients, 150 appointments, and 1 doctor user |
 
 ---
 
@@ -378,8 +379,8 @@ Shared pieces: **NavBar** (Link-based), **ProtectedRoute** (redirects to `/` wit
 ### 1. Clone
 
 ```bash
-git clone https://github.com/<your-username>/itue301-exam-[roll-number]-[batch].git
-cd itue301-exam-[roll-number]-[batch]
+git clone https://github.com/Sp2736/itue301-exam-24DCS088-5CSE2A.git
+cd itue301-exam-24DCS088-5CSE2A
 ```
 
 ### 2. MongoDB setup
@@ -423,7 +424,7 @@ npm run dev
 
 Open the Vite URL, register as a patient, and book your first slot.
 
-> **Doctor login:** doctor accounts are created only by the seed script. Check `backend/seed.js` for the seeded doctor's email and set the password through your own environment. **Credentials are never hardcoded in the repo.**
+> **Doctor login:** doctor accounts are created only by the seed script. Check `backend/scripts/seed.js` for the seeded doctor's email and set the password through your own environment. **Credentials are never hardcoded in the repo.**
 
 ---
 
@@ -448,26 +449,34 @@ Commit **`.env.example`** only. Never commit `.env`.
 ## 📁 Project Layout
 
 ```text
-itue301-exam-[roll-number]-[batch]/
+itue301-exam-24DCS088-5CSE2A/
 ├── backend/
-│   ├── config/               # db connection, cache instance
-│   ├── controllers/
+│   ├── config/               # env config, db connection, node-cache instance
 │   ├── events/               # appointmentEvents.js (shared EventEmitter)
 │   ├── listeners/            # reminderListener.js
 │   ├── middleware/           # requestLogger, authGuard, authorize,
 │   │                         # validateAppointment, errorHandler
 │   ├── models/               # User, Doctor, Appointment
-│   ├── routes/
-│   ├── seed.js
+│   ├── routes/               # Express routers + single route registry
+│   ├── services/             # Business logic per module
+│   ├── utils/                # AppError, rateLimiter
+│   ├── scripts/seed.js       # Seeds 4 doctors, 35 patients, 150 appointments
+│   ├── tests/                # Unit, integration, and security test suites
+│   ├── app.js
 │   ├── server.js
 │   └── .env.example
 ├── frontend/
 │   ├── src/
-│   │   ├── components/       # NavBar, ProtectedRoute, AppointmentCard
+│   │   ├── components/       # ui/ primitives + layout/ (Nav, Shell, ProtectedRoute, ErrorBoundary)
 │   │   ├── context/          # AuthContext
-│   │   ├── pages/            # Login, BookAppointment, MyAppointments, DoctorPanel
+│   │   ├── lib/              # api/ client, modules.js registry, format.js
+│   │   ├── modules/          # auth/, appointments/, doctor/ (lazy DoctorPanel)
+│   │   ├── styles/           # tokens.css, base.css, ui.css, layout.css
+│   │   ├── App.jsx
 │   │   └── main.jsx
+│   ├── tests/                # Frontend unit tests
 │   └── .env.example
+├── tests/e2e/                # Post-merge black-box smoke & contract suite
 └── README.md
 ```
 
@@ -489,7 +498,7 @@ The doctor panel is split out with `React.lazy`. Bundle size recorded from `npm 
 | Build | Main bundle (JS) | Gzipped | Extra chunk |
 |---|---|---|---|
 | Before lazy loading | `183.11 kB` | `59.60 kB` | none |
-| After lazy loading | `181.87 kB` | `59.54 kB` | `DoctorPanel-*.js` `2.37 kB` (`1.12 kB` gzip) |
+| After lazy loading | `182.04 kB` | `59.62 kB` | `DoctorPanel-*.js` `2.37 kB` (`1.12 kB` gzip) |
 
 > *Fill in from your own `npm run build` output. Insert the real numbers, don't estimate.*
 
@@ -520,7 +529,7 @@ MediSlot keeps the API **stateless** (no sessions, identity travels in the JWT),
 
 - **`node-cache` → Redis.** The cache lives in one process's memory. With several instances each would hold its own copy and invalidation (`cache.del`) would reach only one of them. A shared Redis fixes both.
 - **In-process `EventEmitter` → message queue.** Events vanish if the process dies, and are handled only by the instance that emitted them. A queue (e.g. RabbitMQ, SQS) gives durability, retries and independent workers.
-- **Clash check → unique partial index or atomic DB operation.** `findOne` then `create` has a race window where two requests can both pass the check. A unique partial index on `{doctorId, date, timeSlot}` where `status ≠ cancelled`, or an atomic upsert, makes the database the arbiter.
+- **Clash check → already enforced via unique partial index.** `findOne` + `create` has a race window under concurrent requests; the MongoDB partial unique index on `{doctorId, date, timeSlot}` (active statuses) makes the database the atomic arbiter and maps collisions (`11000`) to `409`.
 - **Why this works at all:** because requests carry no server-side session, any instance can serve any request once shared state (cache, events, uniqueness) moves out of process.
 
 ---

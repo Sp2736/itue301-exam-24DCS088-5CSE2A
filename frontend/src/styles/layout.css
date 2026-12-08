@@ -28,3 +28,27 @@
 .appt__meta { color: var(--color-muted); margin: var(--space-2) 0; }
 .appt__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .fee { font-weight: 700; color: var(--color-primary-dark); }
+
+/* Admin shell, tables, pagination, banners, and plain CSS charts */
+.admin-shell { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+.admin-nav { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-3); }
+.admin-nav__title { font-size: var(--fs-md); margin-bottom: var(--space-2); color: var(--color-primary-dark); }
+.admin-nav__list { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.admin-nav__link { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); text-decoration: none; color: var(--color-text); font-weight: 500; min-height: var(--tap-min); display: inline-flex; align-items: center; }
+.admin-nav__link:hover, .admin-nav__link.active { background: var(--color-primary-soft); color: var(--color-primary-dark); }
+@media (min-width: 1024px) {
+  .admin-shell { grid-template-columns: 220px 1fr; align-items: start; }
+  .admin-nav__list { flex-direction: column; flex-wrap: nowrap; }
+  .admin-nav__link { width: 100%; }
+}
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.data-table th, .data-table td { text-align: left; padding: var(--space-3) var(--space-2); border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+.data-table th { color: var(--color-muted); font-weight: 600; }
+.demo-banner { background: var(--color-primary-soft); color: var(--color-primary-dark); border: 1px solid var(--color-primary); border-radius: var(--radius-md); padding: var(--space-2) var(--space-4); font-size: var(--fs-sm); font-weight: 600; }
+.bar-chart { display: flex; align-items: flex-end; gap: var(--space-2); height: 140px; padding-top: var(--space-3); }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); height: 100%; justify-content: flex-end; }
+.bar-fill { width: 100%; max-width: 40px; background: var(--color-primary); border-radius: var(--radius-sm) var(--radius-sm) 0 0; min-height: 4px; }
+.bar-lbl { font-size: 0.75rem; color: var(--color-muted); }
+.bell-btn { position: relative; }
+.bell-count { margin-left: var(--space-1); background: var(--color-danger); color: #fff; border-radius: var(--radius-pill); padding: 0 6px; font-size: 0.75rem; }

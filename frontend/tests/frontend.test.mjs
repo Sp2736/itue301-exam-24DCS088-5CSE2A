@@ -27,9 +27,9 @@ describe('format helpers', () => {
 });
 
 describe('modules registry', () => {
-  it('wires auth, book, my-appointments, and doctor routes', () => {
+  it('wires auth, book, my-appointments, doctor, and admin routes', () => {
     const keys = MODULES.map((m) => m.key);
-    assert.deepEqual(keys, ['auth', 'book', 'my-appointments', 'doctor']);
+    assert.deepEqual(keys, ['auth', 'book', 'my-appointments', 'doctor', 'admin']);
   });
 });
 

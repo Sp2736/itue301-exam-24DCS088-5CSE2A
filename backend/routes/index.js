@@ -1,9 +1,18 @@
 /**
- * RouteRegistry — Single mount point for all /api/v1 module routers
- * Owner: M01 | Used by: app.js
+ * RouteRegistry — Single mount point for all /api/v1 module routers and health
+ * Owner: M01, A01 | Used by: app.js
  */
 const r = require('express').Router();
+const { instanceId } = require('../config');
+
+// GET /api/v1/health (public)
+r.get('/health', (req, res) => {
+  res.json({ status: 'ok', instanceId, uptimeSec: Math.round(process.uptime()) });
+});
+
 r.use('/auth', require('./auth'));
 r.use('/doctors', require('./doctors'));
 r.use('/appointments', require('./appointments'));
+r.use('/admin', require('./admin.routes'));
+
 module.exports = r;

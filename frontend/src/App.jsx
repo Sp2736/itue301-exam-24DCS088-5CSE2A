@@ -14,13 +14,15 @@ import LoginPage from './modules/auth/LoginPage';
 import BookAppointmentPage from './modules/appointments/BookAppointmentPage';
 import MyAppointmentsPage from './modules/appointments/MyAppointmentsPage';
 
-// Page per registry key. DoctorPanel is lazy-loaded (M05 bundle-size task).
+// Page per registry key. DoctorPanel and AdminPanel are lazy-loaded chunks.
 const DoctorPanel = lazy(() => import('./modules/doctor/DoctorPanel'));
+const AdminPanel = lazy(() => import('./pages/admin/AdminPanel'));
 const PAGES = {
   auth: <LoginPage />,
   book: <BookAppointmentPage />,
   'my-appointments': <MyAppointmentsPage />,
   doctor: <Suspense fallback={<p>Loading doctor tools…</p>}><DoctorPanel /></Suspense>,
+  admin: <Suspense fallback={<p>Loading admin panel…</p>}><AdminPanel /></Suspense>,
 };
 
 export default function App() {
