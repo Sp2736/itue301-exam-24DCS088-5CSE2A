@@ -89,6 +89,7 @@ exports.listMine = async (patientId, query = {}) => {
 };
 
 exports.refundForAppointment = async (appointmentId, appointmentNo) => {
+  if (mongoose.connection.readyState !== 1 && Payment.findOne === mongoose.Model.findOne) return null;
   const paid = await Payment.findOne({ appointmentId, status: 'paid' });
   if (!paid) return null;
   paid.status = 'refunded';

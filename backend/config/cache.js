@@ -1,13 +1,11 @@
 /**
- * Cache — Shared in-memory node-cache instance (TTL 60s)
- * Owner: M06 | Used by: doctorService
+ * Cache — Compatibility wrapper delegating to cacheAdapter
+ * Owner: M06, A08 | Used by: doctorService, admin doctors controller
  */
-const NodeCache = require('node-cache');
-
-const cache = new NodeCache({ stdTTL: 60, checkperiod: 120 });
+const adapter = require('../cache/cacheAdapter');
 
 module.exports = {
-  cache,
-  DOCTORS_CACHE_KEY: 'doctors:all',
-  DOCTORS_TTL_SECONDS: 60,
+  cache: adapter,
+  DOCTORS_CACHE_KEY: adapter.DOCTORS_CACHE_KEY,
+  DOCTORS_TTL_SECONDS: adapter.DOCTORS_TTL_SECONDS,
 };
