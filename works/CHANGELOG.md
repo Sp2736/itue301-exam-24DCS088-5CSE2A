@@ -1,0 +1,53 @@
+# Changelog
+
+### CHG-001 | 2026-12-08 13:45 | agent: BACKEND-06 | module: M06 | branch: master
+What: Implemented M06 node-cache (`doctors:all`, 60s TTL, `X-Cache: MISS|HIT`, invalidation on `PATCH /doctors/:id`) and EventEmitter async reminder (`events/appointmentEvents.js`, `listeners/reminderListener.js`).   Why: Complete M06 caching and non-blocking booking reminder requirements.
+Files: backend/config/cache.js, backend/events/appointmentEvents.js, backend/listeners/reminderListener.js, backend/services/doctorService.js, backend/routes/doctors.js, backend/services/appointmentService.js, backend/server.js   Commit: pending
+Verify: lint ✓ test 12/12 ✓   Contract changes: X-Cache header + async reminder active
+
+### CHG-002 | 2026-12-08 13:45 | agent: SECURITY/SCALABLE | module: M01-M06 | branch: master
+What: Aligned auth response shapes (`{token, user}` + `_id`) with frontend, enforced `HS256` in `authGuard`, added strict type/date checks in `authService` and `validateAppointment`, added security headers, auth rate limiter, bounded rateLimiter map cleanup, and DB pool cap.   Why: Harden against alg:none, NoSQL injection, and contract drift.
+Files: backend/app.js, backend/config/db.js, backend/middleware/authGuard.js, backend/middleware/errorHandler.js, backend/middleware/validateAppointment.js, backend/routes/auth.js, backend/services/authService.js, backend/utils/rateLimiter.js   Commit: pending
+Verify: lint ✓ test 12/12 ✓   Contract changes: Auth responses expose top-level token and user; 400 returns both messages and errors
+
+### CHG-003 | 2026-12-08 13:52 | agent: FRONTEND-05 | module: M01-M05 | branch: main
+What: Completed DoctorPanel (forward-only status progression + doctor availability toggle), normalized request base URL, guarded doctor role on MyAppointmentsPage, fixed mobile nav drawer wrapping, removed empty duplicate dirs and important.txt, added frontend tests, and created minimal initial commit 7033ced.   Why: Complete React+Vite frontend implementation and establish clean initial git commit.
+Files: frontend/.env.example, frontend/package.json, frontend/src/lib/api/request.js, frontend/src/modules/appointments/useDoctors.js, frontend/src/modules/appointments/useMyAppointments.js, frontend/src/modules/appointments/MyAppointmentsPage.jsx, frontend/src/modules/doctor/DoctorPanel.jsx, frontend/src/styles/layout.css, frontend/tests/frontend.test.mjs   Commit: 7033ced "chore: initialize project directory structure"
+Verify: build ✓ test 6/6 ✓   Contract changes: none
+
+### CHG-004 | 2026-12-08 14:21 | agent: DOCUMENTATIONS | module: M01-M07 | branch: main
+What: Added concise file headers and JSDoc/route comments across all 60 backend and frontend source files, synced root docs/API-CONTRACT.md, docs/DECISIONS.md, .env.example, and updated README.md run steps and measured cache/bundle tables.   Why: Satisfy DOCUMENTATIONS.md quality bar across the entire repository.
+Files: backend/**, frontend/src/**, docs/API-CONTRACT.md, docs/DECISIONS.md, .env.example, README.md   Commit: pending
+Verify: headers 60/60 ✓ lint ✓ build ✓ test 18/18 ✓   Contract changes: none
+
+### CHG-005 | 08-12-26 02:25 PM | agent: SECURITY/SCALABLE | module: M01-M06 | branch: main
+What: Added CSP header (`default-src 'none'; frame-ancestors 'none'`), register input length caps (name<=100, email<=254, password 6-128), malformed JSON normalization (`Invalid JSON payload`), and regression tests; ran load + DB EXPLAIN benchmarks.   Why: Complete SECURITY.md and SCALABLE.md verification passes.
+Scalability: /health seqP95 4.86 ms concP95 18.42 ms (0 err); GET /doctors (cached) seqP95 2.31 ms concP95 18.38 ms (0 err); GET /appointments/my (remote Atlas) seqP95 289.6 ms concP95 1053.51 ms (0 err, 2 remote Atlas RTTs across maxPoolSize 10); DB EXPLAIN clashCheck IXSCAN (0 docs), myAppts IXSCAN (5 docs), userEmail unique index (1 doc); FE chunks index 182.04 kB, DoctorPanel 2.37 kB, css 7.23 kB.
+Files: backend/app.js, backend/services/authService.js, backend/middleware/errorHandler.js, backend/tests/integration-security.test.js   Commit: pending
+Verify: lint ✓ build ✓ test 18/18 ✓   Contract changes: none
+
+### CHG-006 | 08-12-26 02:55 PM | agent: SITE-BREAKER-FIXER | module: M03 | branch: fix/security-race-condition
+What: Executed all 12 red-team attack classes; fixed concurrent double-booking race condition with MongoDB partial unique index + 409 mapping, synced Atlas indexes, and merged `chore/seed-and-docs` + `fix/security-race-condition` into `main` with tag `v1.0.0`.   Why: Eliminate race-condition double booking and complete VERSION-CONTROL workflow.
+Files: backend/models/Appointment.js, backend/middleware/errorHandler.js, backend/scripts/seed.js, backend/tests/unit.test.js   Commit: da945de "fix(m03-booking): enforce partial unique slot index to block race condition"
+Verify: lint ✓ build ✓ test 18/18 ✓ race retest [201, 409] ✓   Contract changes: none
+
+### CHG-007 | 08-12-26 02:59 PM | agent: TESTING | module: M01-M06 | branch: chore/e2e-smoke
+What: Added black-box post-merge E2E smoke and contract verification script (`tests/e2e/smoke.mjs`), ran it against built Vite preview (`4173`) + live Atlas-backed server (`5055`), cleaned up smoke record, and merged into `main` (`v1.0.0`).   Why: Complete TESTING.md §B post-merge gate end-to-end.
+Files: tests/e2e/smoke.mjs   Commit: ef0a985 "test(e2e): add post-merge smoke and contract verification suite"
+Verify: lint ✓ build ✓ unit+int 18/18 ✓ e2e smoke ✓   Contract changes: none
+
+### CHG-008 | 08-12-26 02:34 PM | agent: MAINTAIN-WORKS | module: M01-M07 | branch: main
+What: Linked finalized git commit hashes for earlier pending entries: M06 (`5c3ec48` -> `6a6c8cb`), security/scalable (`4f74058` -> `452d810`), FE completion (`7778858` -> `0d20f65`), docs (`5743741` -> `2d8115f`).   Why: Keep `/works/CHANGELOG.md` 100% traceable to `COMMITS.txt` and `git log`.
+Corrects: CHG-001, CHG-002, CHG-003, CHG-004, CHG-005
+Verify: cross-check ✓ git status clean ✓   Contract changes: none
+
+### CHG-009 | 08-12-26 03:28 PM | agent: ADMIN-PANEL | module: A01-A10 | branch: feature/admin-panel
+What: Implemented complete Admin Extension (A01-A10) on isolated `feature/admin-panel` branch (`admin/A01-foundation` through `admin/A10-docs`): admin panel UI, refresh token rotation & password reset, user/doctor management & doctor-user linking, reschedule + `slotLock`, notification queue & dummy SMS/email, dummy payments & refunds, dashboard stats & `redis-dummy` / multi-instance simulation, JSDoc `tsc --noEmit`, Dockerfiles/compose, CI workflow, and viva sheet.   Why: Deliver full ADMIN-PANEL extension while keeping `main` clean for exam grading.
+Files: backend/**, frontend/**, docker-compose.yml, .github/workflows/ci.yml, README.md, .env.example   Commit: 38f20f6 "chore(a07-payments): remove duplicate appointmentId index option"
+Verify: lint ✓ typecheck (BE+FE) ✓ build ✓ unit+int 28/28 ✓ DEMO_MODE=false E2E regression ✓   Contract changes: /api/v1/admin/*, /api/v1/doctor/appointments, /api/v1/notifications/*, /api/v1/payments/*, /api/v1/auth/{refresh,logout,forgot-password,reset-password}, /api/v1/appointments/:id/reschedule
+
+### CHG-010 | 08-12-26 03:05 PM | agent: MAINTAIN-WORKS/DOCUMENTATIONS | module: M01-M07, A01-A10 | branch: feature/admin-panel
+What: Updated `README.md` (`43bf922`) for A01-A10 endpoints/layout/config/security, un-excluded project logs & docs in local `.git/info/exclude`, and synced `COMMITS.txt`, `works/`, `docs/`, `backend/docs/`, `frontend/docs/`, `frontend/works/`, and sub-package READMEs for repository transparency and context indexing.   Why: Commit complete project history, decisions, test reports, and security logs to GitHub alongside `main` (`v1.0.0`).
+Corrects: CHG-009
+Files: README.md, COMMITS.txt, PROJECT.md, works/**, docs/**, backend/docs/**, backend/README.md, frontend/docs/**, frontend/works/**, frontend/README.md   Commit: docs(logs): add tracked project logs, decisions, contracts, and commit history (on feature/admin-panel)
+Verify: git status clean of secrets ✓ lint ✓ typecheck ✓ build ✓ tests 28/28 ✓   Contract changes: none

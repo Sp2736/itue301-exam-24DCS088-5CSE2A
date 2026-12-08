@@ -1,0 +1,78 @@
+# COMMITS PLAN — MediSlot
+# Order | Branch | Module | Owner agent(s) | Depends on | Status [ ]/[~]/[x]
+01 | feat/00-boilerplate     | boilerplate                  | FRONTEND-00, BACKEND-00 | -  | [x]
+02 | feat/01-auth            | M01 Auth & Foundation        | FRONTEND-01, BACKEND-01 | 01 | [x]
+03 | feat/02-doctors         | M02 Doctors & Seed           | FRONTEND-02, BACKEND-02 | 02 | [x]
+04 | feat/03-booking         | M03 Appointment Booking      | FRONTEND-03, BACKEND-03 | 03 | [x]
+05 | feat/04-my-appointments | M04 My Appointments & Cancel | FRONTEND-04             | 04 | [x]
+06 | feat/05-doctor-panel    | M05 Doctor Panel             | FRONTEND-05             | 05 | [x]
+07 | feat/06-cache-events    | M06 Caching & Events         | BACKEND-06              | 06 | [x]
+08 | feat/07-tests-docs      | M07 Tests & Evidence Docs    | TESTING, DOCUMENTATIONS | 07 | [x]
+09 | chore/seed-and-docs       | Seed & Code Documentation    | DOCUMENTATIONS          | 08 | [x]
+10 | fix/security-race-condition | Security & Booking Race Fix | SECURITY, SITE-BREAKER  | 09 | [x]
+11 | chore/e2e-smoke           | Post-merge E2E Smoke Suite   | TESTING                 | 10 | [x]
+12 | admin/A01-foundation      | A01 Foundation & Admin Shell | ADMIN-PANEL             | 11 | [x]
+13 | admin/A02-sessions        | A02 Sessions & Reset         | ADMIN-PANEL             | 12 | [x]
+14 | admin/A03-users           | A03 User Management          | ADMIN-PANEL             | 13 | [x]
+15 | admin/A04-doctors         | A04 Doctor CRUD & Linking    | ADMIN-PANEL             | 14 | [x]
+16 | admin/A05-appointments    | A05 Reschedule & SlotLock    | ADMIN-PANEL             | 15 | [x]
+17 | admin/A06-notifications   | A06 Notifications & Queue    | ADMIN-PANEL             | 16 | [x]
+18 | admin/A07-payments        | A07 Dummy Payments & Refunds | ADMIN-PANEL             | 17 | [x]
+19 | admin/A08-dashboard-system| A08 Dashboard & Cache        | ADMIN-PANEL             | 18 | [x]
+20 | admin/A09-tooling         | A09 Typecheck, Docker & CI   | ADMIN-PANEL             | 19 | [x]
+21 | admin/A10-docs            | A10 Docs & Viva Evidence     | ADMIN-PANEL             | 20 | [x]
+
+# COMMIT LOG (append only): <date time> | <branch> | <hash> | <type(scope): subject>
+2026-12-08 13:52 | main | 7033ced | chore: initialize project directory structure
+2026-12-08 13:22 | feat/00-boilerplate | 475ef82 | chore(frontend): scaffold vite app, styles, ui primitives, and layout
+2026-12-08 13:30 | feat/00-boilerplate | 6a28a3a | chore(backend): scaffold express app, config, db, and core middleware
+2026-12-08 13:34 | main | dbe2a40 | merge: boilerplate
+2026-12-08 13:38 | feat/01-auth | 25a0cc5 | feat(m01-auth): add user model, jwt auth service, guards, and auth routes
+2026-12-08 13:43 | feat/01-auth | 2d3c06e | feat(m01-auth): add auth context, login/register page, and auth api client
+2026-12-08 13:45 | main | 3e297e7 | merge: M01 Auth and Foundation
+2026-12-08 13:49 | feat/02-doctors | d296fb4 | feat(m02-doctors): add doctor model, listing/toggle service, routes, and seed
+2026-12-08 13:53 | feat/02-doctors | 11877e3 | feat(m02-doctors): add doctors api client and useDoctors hook
+2026-12-08 13:55 | main | b80813b | merge: M02 Doctors and Seed
+2026-12-08 14:00 | feat/03-booking | 488e333 | feat(m03-booking): add appointment model, validation, and booking service
+2026-12-08 14:05 | feat/03-booking | af399cc | feat(m03-booking): add appointment booking page and api client
+2026-12-08 14:07 | main | 12d134e | merge: M03 Appointment Booking
+2026-12-08 14:12 | feat/04-my-appointments | ea22cc8 | feat(m04-appointments): add my appointments page, card, and cancel hook
+2026-12-08 14:15 | main | 7fdaab8 | merge: M04 My Appointments and Cancel
+2026-12-08 14:20 | feat/05-doctor-panel | 7778858 | feat(m05-doctor-panel): implement lazy-loaded doctor panel with status and availability tools
+2026-12-08 14:23 | main | 0d20f65 | merge: M05 Doctor Panel and Status Flow
+2026-12-08 14:29 | feat/06-cache-events | 5c3ec48 | feat(m06-cache-events): add node-cache config and appointment reminder event emitter
+2026-12-08 14:32 | main | 6a6c8cb | merge: M06 Caching and Events
+2026-12-08 14:37 | feat/07-tests-docs | 97fc5fc | test(backend): add unit, integration, and security test suites
+2026-12-08 14:40 | feat/07-tests-docs | b0c9e95 | test(frontend): add unit tests for helpers, modules, and api client
+2026-12-08 14:43 | feat/07-tests-docs | b6f6d1b | docs(readme): add architecture diagrams, bundle metrics, and visual assets
+2026-12-08 14:45 | main | e65defa | merge: M07 Tests and Evidence Docs
+2026-12-08 14:46 | chore/seed-and-docs | b5976e9 | chore(seed): expand seed script to 4 doctors, 35 patients, and 150 appointments
+2026-12-08 14:49 | chore/seed-and-docs | 5743741 | docs: add source file headers, jsdoc comments, and benchmark results
+2026-12-08 14:50 | main | 2d8115f | merge: seed dataset and code documentation
+2026-12-08 14:52 | fix/security-race-condition | 4f74058 | security(api): add csp header, input bounds, and json parse normalization
+2026-12-08 14:54 | fix/security-race-condition | da945de | fix(m03-booking): enforce partial unique slot index to block race condition
+2026-12-08 14:55 | main | 452d810 | merge: security hardening and booking race fix
+2026-12-08 14:58 | chore/e2e-smoke | ef0a985 | test(e2e): add post-merge smoke and contract verification suite
+2026-12-08 14:59 | main | 1a67233 | merge: post-merge e2e smoke suite
+2026-12-08 14:45 | admin/A01-foundation | c929e13 | feat(a01-foundation): add admin schemas, admin shell, seedAdmin, and apiFetch
+2026-12-08 14:45 | feature/admin-panel | bd84f1b | merge: A01 Foundation and Admin Shell
+2026-12-08 14:46 | admin/A02-sessions | 3733d94 | feat(a02-sessions): add refresh token rotation and password reset flow
+2026-12-08 14:46 | feature/admin-panel | d650536 | merge: A02 Sessions Refresh Tokens and Password Reset
+2026-12-08 14:47 | admin/A03-users | 88e25db | feat(a03-users): add admin user management API and UI
+2026-12-08 14:47 | feature/admin-panel | 04ab4b8 | merge: A03 User Management
+2026-12-08 14:49 | admin/A04-doctors | 37e6a50 | feat(a04-doctors): add admin doctor CRUD, user linking, and ownership guards
+2026-12-08 14:49 | feature/admin-panel | 8a1fa55 | merge: A04 Doctor Management and User Linking
+2026-12-08 14:50 | admin/A05-appointments | 67f471d | feat(a05-appointments): add reschedule, slotLock, and admin appointments table
+2026-12-08 14:50 | feature/admin-panel | d9e6095 | merge: A05 Appointment Management and Reschedule
+2026-12-08 14:51 | admin/A06-notifications | dc5215b | feat(a06-notifications): add notification pipeline, dummy sms, and jobQueue
+2026-12-08 14:51 | feature/admin-panel | 71f6d2d | merge: A06 Notification Pipeline and Dummy Queue
+2026-12-08 14:52 | admin/A07-payments | 05f2305 | feat(a07-payments): add dummy payments, refunds on cancel, and admin payments UI
+2026-12-08 14:52 | feature/admin-panel | b224182 | merge: A07 Dummy Payments
+2026-12-08 14:53 | admin/A08-dashboard-system | 1b47447 | feat(a08-dashboard-system): add dashboard stats, system monitor, and cache adapters
+2026-12-08 14:53 | feature/admin-panel | 15ed773 | merge: A08 Dashboard System Monitor and Dummy Multi-Instance
+2026-12-08 14:56 | admin/A09-tooling | fccde3f | chore(a09-tooling): add JSDoc typecheck, Dockerfiles, compose, and CI workflow
+2026-12-08 14:56 | feature/admin-panel | a6f58c5 | merge: A09 Tooling Typecheck Docker and CI
+2026-12-08 14:56 | admin/A10-docs | e0821cd | docs(a10): add admin setup, dummy-mode notes, bundle metrics, and viva sheet
+2026-12-08 14:56 | feature/admin-panel | 051b6e6 | merge: A10 Docs and Evidence
+2026-12-08 14:57 | feature/admin-panel | 38f20f6 | chore(a07-payments): remove duplicate appointmentId index option
+2026-12-08 14:58 | feature/admin-panel | 43bf922 | docs(readme): document admin extension endpoints, layout, config, and security
