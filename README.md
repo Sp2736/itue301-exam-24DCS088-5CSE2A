@@ -499,6 +499,7 @@ The doctor panel is split out with `React.lazy`. Bundle size recorded from `npm 
 |---|---|---|---|
 | Before lazy loading | `183.11 kB` | `59.60 kB` | none |
 | After lazy loading | `182.04 kB` | `59.62 kB` | `DoctorPanel-*.js` `2.37 kB` (`1.12 kB` gzip) |
+| With admin extension (`feature/admin-panel`) | `194.50 kB` | `62.86 kB` | `DoctorPanel-*.js` `3.96 kB`, `AdminPanel-*.js` `23.58 kB` |
 
 > *Fill in from your own `npm run build` output. Insert the real numbers, don't estimate.*
 
@@ -571,6 +572,41 @@ Deliberately **not** built:
 - [x] `node-cache` and event-driven reminders
 - [ ] Evidence: screenshots and report PDF (`[RollNo]_SetB_Report.pdf`)
 - [x] Fill in bundle-size and cache measurement tables above
+
+---
+
+## 🛠 Admin Extension (`feature/admin-panel`)
+
+The `feature/admin-panel` branch extends MediSlot with an admin panel (`/admin/*`), refresh tokens, password reset, doctor-user linking, rescheduling (`slotLock`), notifications, dummy payments, and runtime simulations—using **zero new runtime npm dependencies** (`DEMO_MODE=false` + `CACHE_DRIVER=node` preserves exact exam behavior).
+
+### Admin Setup
+1. Set `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD` in `backend/.env`.
+2. Run `npm run seed:admin` in `backend/` (idempotent; also links the seeded doctor user to one doctor).
+3. Backfill `slotLock` on pre-existing appointments if needed: `node scripts/backfillSlotLock.js`.
+
+### Simulated Services & Scaling Demos
+- **Dummy providers:** SMS (`[DUMMY-SMS]`, phones ending in `0000` fail to demonstrate 3 retries + dead-letter), Email (`[DUMMY-EMAIL]`, returns `resetLink` when `DEMO_MODE=true`), Payment Gateway (`[DUMMY-PAY]`, card `4242` passes, `0002` declines with `402`, UPI `fail@dummy` declines).
+- **Dummy Redis (`CACHE_DRIVER=redis-dummy`):** Plain in-memory `Map` + TTL timers storing JSON strings and logging `[REDIS-DUMMY]`.
+- **Multi-instance demo:** Run `node scripts/simulateInstances.js` (ports `5001–5003`, `INSTANCE_ID=i1..i3`) and `node scripts/dummyLb.js` (round-robin proxy on `5000`, logging `[LB-DUMMY]`) to observe per-instance cache misses vs DB `slotLock` preventing concurrent double-booking across instances.
+
+### Engineering Tooling & Accepted Trade-offs
+- **JSDoc Type Check:** `npm run typecheck` (`tsc --noEmit` with `allowJs: true, checkJs: true`) in both apps without migrating away from JavaScript.
+- **Docker & CI:** `docker-compose.yml` (`mongo:7`, `backend`, `frontend` via Nginx) and `.github/workflows/ci.yml` (`typecheck`, `test`, `build`, dummy `deploy-demo`). `npm start` remains the primary run method.
+- **Trade-offs:** Deactivating a user revokes refresh tokens immediately while existing 1h access tokens remain valid until expiry; refresh tokens live in `localStorage` for the local demo (production would use `HttpOnly` cookies); in-memory `jobQueue` state resets on restart.
+
+### Viva Sheet
+
+| Feature | File | One-sentence explanation |
+|---|---|---|
+| Admin Shell & Auth Guard | `backend/routes/admin.routes.js` | Admin routes share one guard at the router level, so no endpoint can be added without it. |
+| Refresh Tokens & Reset | `backend/services/tokenService.js` | Short access token limits damage if stolen; the refresh token is hashed in the DB and rotated on every use. |
+| User Deactivation | `backend/controllers/admin/users.controller.js` | Deactivate instead of delete keeps appointment history intact. |
+| Doctor-User Linking | `backend/controllers/admin/doctors.controller.js` | Linking is optional per doctor, so existing behavior never breaks; once linked, ownership is enforced. |
+| Slot Lock & Reschedule | `backend/services/appointmentService.js` | The app check gives a friendly error; the unique index is what actually stops two simultaneous bookings. |
+| Notification Queue | `backend/queue/jobQueue.js` | The queue is dummy and in-process on purpose; the handler signature is what a real queue worker would use. |
+| Dummy Payments | `backend/services/dummy/paymentGateway.js` | The gateway is a function with the same input and output a real gateway wrapper would have; only the body is simulated. |
+| Cache Adapter & Sim | `backend/cache/cacheAdapter.js` | These scripts demonstrate why in-process state breaks behind a load balancer; Redis/queues plug into the adapter boundary. |
+| JSDoc Typecheck & CI | `backend/tsconfig.json`, `.github/workflows/ci.yml` | Type-checking via JSDoc gives type safety on the JS code without rewriting the exam project. |
 
 <div align="center">
 <sub>MediSlot · ITUE301 exam project · React · Express · MongoDB</sub>
