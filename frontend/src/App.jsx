@@ -1,3 +1,7 @@
+/**
+ * App — Router wiring, lazy-loaded DoctorPanel, and global ErrorBoundary
+ * Owner: M01, M05 | Used by: main.jsx
+ */
 import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/layout/ErrorBoundary';

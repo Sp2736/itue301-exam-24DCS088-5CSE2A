@@ -1,3 +1,7 @@
+/**
+ * AuthAPI — Registration and login client functions (mock-capable)
+ * Owner: M01 | Used by: useAuthForm
+ */
 import { request, USE_MOCKS } from './request';
 import { delay } from './mockDb';
 

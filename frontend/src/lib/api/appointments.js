@@ -1,3 +1,7 @@
+/**
+ * AppointmentsAPI — Booking, patient listing, cancellation, and status advance clients
+ * Owner: M03, M04, M05 | Used by: BookAppointmentPage, useMyAppointments, DoctorPanel
+ */
 import { request, USE_MOCKS } from './request';
 import { delay, mockAppointments, mockDoctors } from './mockDb';
 

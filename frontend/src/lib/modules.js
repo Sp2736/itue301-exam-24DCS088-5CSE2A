@@ -1,5 +1,7 @@
-// Single registry: nav and routes both read this. One line per module screen.
-// auth: needs a token. roles: allowed roles (omit = any logged-in user).
+/**
+ * ModulesRegistry — Single source of truth for navigation items and protected routes
+ * Owner: M01 | Used by: App.jsx, Nav.jsx
+ */
 export const MODULES = [
   { id: 'M01', key: 'auth', path: '/', label: 'Login', icon: '🔑', nav: false, auth: false },
   { id: 'M03', key: 'book', path: '/book', label: 'Book', icon: '📅', nav: true, auth: true, roles: ['patient'] },

@@ -1,3 +1,7 @@
+/**
+ * Modal — Accessible dialog overlay closing on Escape
+ * Owner: M01 | Used by: ui/index
+ */
 import { useEffect, useRef } from 'react';
 
 // Closes on Escape; focus moves into the dialog on open.

@@ -1,3 +1,7 @@
+/**
+ * Skeleton — Loading placeholder lines with aria-busy status
+ * Owner: M01 | Used by: Pages, App
+ */
 export default function Skeleton({ lines = 3 }) {
   return (
     <div className="stack" aria-busy="true" aria-label="Loading">

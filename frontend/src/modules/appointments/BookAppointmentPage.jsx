@@ -1,3 +1,7 @@
+/**
+ * BookAppointmentPage — Controlled booking form with live render-derived payable fee
+ * Owner: M03 | Used by: App.jsx
+ */
 import { useState } from 'react';
 import { Button, Card, ErrorState, Input, Skeleton, useToast } from '../../components/ui';
 import { bookAppointment } from '../../lib/api/appointments';

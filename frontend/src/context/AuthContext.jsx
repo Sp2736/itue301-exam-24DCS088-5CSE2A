@@ -1,3 +1,7 @@
+/**
+ * AuthContext — Session-persisted JWT auth state, login/logout, and API hooks
+ * Owner: M01 | Used by: main.jsx, LoginPage, ProtectedRoute, Nav, MyAppointmentsPage
+ */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { setAuthHooks } from '../lib/api/request';
 

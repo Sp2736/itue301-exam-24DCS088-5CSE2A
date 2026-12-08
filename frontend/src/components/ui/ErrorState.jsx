@@ -1,3 +1,7 @@
+/**
+ * ErrorState — Alert banner with optional retry button
+ * Owner: M01 | Used by: Pages, ErrorBoundary
+ */
 import Button from './Button';
 
 export default function ErrorState({ message, onRetry }) {

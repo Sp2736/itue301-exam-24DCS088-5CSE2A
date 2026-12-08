@@ -1,3 +1,7 @@
+/**
+ * User — Mongoose schema for patient, doctor, and admin accounts
+ * Owner: M01 | Used by: authService, seed.js
+ */
 const mongoose = require('mongoose');
 module.exports = mongoose.model('User', new mongoose.Schema({
   name: { type: String, required: [true, 'name is required'], trim: true },

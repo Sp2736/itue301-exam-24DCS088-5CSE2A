@@ -406,9 +406,9 @@ cd itue301-exam-[roll-number]-[batch]
 
 ```bash
 cd backend
-cp .env.example .env      # fill in MONGO_URI and JWT_SECRET
+cp .env.example .env      # fill in MONGO_URI, JWT_SECRET, SEED_DOCTOR_PASSWORD
 npm install
-node seed.js              # ≥3 doctors (one unavailable) + 1 doctor user
+npm run seed              # 4 doctors (one unavailable) + 35 patients + 150 appointments + 1 doctor user
 npm start                 # or: node server.js
 ```
 
@@ -434,7 +434,12 @@ Open the Vite URL, register as a patient, and book your first slot.
 | `MONGO_URI` | backend | MongoDB connection string |
 | `JWT_SECRET` | backend | Secret used to sign JWTs. Use a long random value |
 | `PORT` | backend | Backend port |
+| `CORS_ORIGINS` | backend | Comma-separated allowed frontend origins |
+| `SEED_DOCTOR_EMAIL` | backend | Seeded doctor login email |
+| `SEED_DOCTOR_PASSWORD` | backend | Seeded doctor login password |
+| `SEED_PATIENT_PASSWORD` | backend | Shared password for seeded patient accounts |
 | `VITE_API_URL` | frontend | Backend base URL |
+| `VITE_USE_MOCKS` | frontend | Enable local mock data (`true`/`false`) |
 
 Commit **`.env.example`** only. Never commit `.env`.
 
@@ -496,18 +501,16 @@ The doctor panel is split out with `React.lazy`. Bundle size recorded from `npm 
 
 | # | `X-Cache` | Time (ms) |
 |---|---|---|
-| 1 | MISS | `___` |
-| 2 | MISS | `___` |
-| 3 | MISS | `___` |
-| 4 | HIT | `___` |
-| 5 | HIT | `___` |
-| 6 | HIT | `___` |
-| | **MISS average** | `___` |
-| | **HIT average** | `___` |
+| 1 | MISS | `145.49` |
+| 2 | MISS | `102.66` |
+| 3 | MISS | `97.92` |
+| 4 | HIT | `4.82` |
+| 5 | HIT | `4.62` |
+| 6 | HIT | `7.15` |
+| | **MISS average** | `115.36` |
+| | **HIT average** | `5.53` |
 
-**Interpretation:** *one sentence here, e.g. "HIT responses were roughly N× faster because they skip the MongoDB round trip and serve from memory."*
-
-> *MISS rows need the cache cleared first (wait 60 s for the TTL, or toggle availability). Fill with your measured times.*
+**Interpretation:** HIT responses were ~20.9× faster (5.53 ms vs 115.36 ms average) because `node-cache` serves the doctor list directly from process memory and skips the MongoDB Atlas round trip.
 
 ---
 
@@ -558,7 +561,7 @@ Deliberately **not** built:
 - [x] Doctor panel (lazy-loaded) and forward-only status flow
 - [x] `node-cache` and event-driven reminders
 - [ ] Evidence: screenshots and report PDF (`[RollNo]_SetB_Report.pdf`)
-- [ ] Fill in bundle-size and cache measurement tables above
+- [x] Fill in bundle-size and cache measurement tables above
 
 <div align="center">
 <sub>MediSlot · ITUE301 exam project · React · Express · MongoDB</sub>

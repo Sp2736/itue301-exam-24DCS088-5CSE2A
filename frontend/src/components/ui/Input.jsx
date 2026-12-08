@@ -1,3 +1,7 @@
+/**
+ * Input — Labelled input or select field with hint and error display
+ * Owner: M01 | Used by: LoginPage, BookAppointmentPage, MyAppointmentsPage, DoctorPanel
+ */
 import { useId } from 'react';
 
 // Labelled field. Pass `as="select"` with <option> children for dropdowns.
