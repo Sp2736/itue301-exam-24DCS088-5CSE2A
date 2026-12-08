@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { Button, Card, ErrorState, Input, Skeleton, useToast } from '../../components/ui';
+import PayDummyModal from '../../components/PayDummyModal';
 import { bookAppointment } from '../../lib/api/appointments';
 import { TIME_SLOTS, VISIT_TYPES, computeFee } from '../../lib/format';
 import { useDoctors } from './useDoctors';
@@ -17,7 +18,8 @@ export default function BookAppointmentPage() {
   const [form, setForm] = useState(EMPTY);
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState('');
-  const [bookedNo, setBookedNo] = useState('');
+  const [bookedAppt, setBookedAppt] = useState(null);
+  const [payOpen, setPayOpen] = useState(false);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const doctor = doctors.find((d) => d._id === form.doctorId);
@@ -26,10 +28,10 @@ export default function BookAppointmentPage() {
 
   async function onSubmit(e) {
     e.preventDefault();
-    setSubmitting(true); setServerError(''); setBookedNo('');
+    setSubmitting(true); setServerError(''); setBookedAppt(null);
     try {
       const res = await bookAppointment(form); // fee is never sent
-      setBookedNo(res.data.appointmentNo);
+      setBookedAppt(res.data);
       toast('Appointment booked.', 'success');
       setForm(EMPTY);
     } catch (err) { setServerError(err.message); }
@@ -61,9 +63,15 @@ export default function BookAppointmentPage() {
         </Input>
         <p className="fee" aria-live="polite">Payable fee: ₹{fee ?? '___'}</p>
         {serverError && <p className="field__error" role="alert">{serverError}</p>}
-        {bookedNo && <p role="status">Booked. Your appointment number is <strong>{bookedNo}</strong>.</p>}
+        {bookedAppt && (
+          <div className="row" role="status">
+            <p>Booked. Your appointment number is <strong>{bookedAppt.appointmentNo}</strong>.</p>
+            <Button variant="secondary" onClick={() => setPayOpen(true)}>Pay ₹{bookedAppt.fee}</Button>
+          </div>
+        )}
         <Button type="submit" block disabled={!ready || submitting}>{submitting ? 'Booking…' : 'Book appointment'}</Button>
       </form>
+      <PayDummyModal open={payOpen} appointment={bookedAppt} onSuccess={() => toast('Payment recorded.', 'success')} onClose={() => setPayOpen(false)} />
     </Card>
   );
 }

@@ -9,6 +9,7 @@ const users = require('../controllers/admin/users.controller');
 const doctors = require('../controllers/admin/doctors.controller');
 const appointments = require('../controllers/admin/appointments.controller');
 const notifications = require('../controllers/admin/notifications.controller');
+const payments = require('../controllers/admin/payments.controller');
 
 r.use(authGuard, authorize('admin'));
 
@@ -32,5 +33,9 @@ r.patch('/appointments/:id/cancel', appointments.cancelAppointment);
 r.patch('/appointments/:id/status', appointments.advanceAppointment);
 
 r.get('/notifications', notifications.listNotifications);
+
+r.get('/payments', payments.listPayments);
+r.post('/payments/:id/refund', payments.refundPayment);
+r.patch('/payments/:id/mark-paid', payments.markPaid);
 
 module.exports = r;
