@@ -1,3 +1,7 @@
+/**
+ * NotFound — 404 fallback route view
+ * Owner: M01 | Used by: App.jsx
+ */
 import { Link } from 'react-router-dom';
 import { EmptyState } from '../ui';
 

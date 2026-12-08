@@ -1,3 +1,7 @@
+/**
+ * Toast — Transient notification provider and useToast hook
+ * Owner: M01 | Used by: main.jsx, Pages
+ */
 import { createContext, useCallback, useContext, useState } from 'react';
 
 const ToastContext = createContext(() => {});

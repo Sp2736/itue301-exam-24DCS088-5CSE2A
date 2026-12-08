@@ -1,3 +1,7 @@
+/**
+ * LoginPage — Combined login and patient registration screen
+ * Owner: M01 | Used by: App.jsx
+ */
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Button, Card, Input } from '../../components/ui';

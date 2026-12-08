@@ -1,3 +1,7 @@
+/**
+ * Nav — Responsive navigation bar reading routes from the module registry
+ * Owner: M01 | Used by: Shell.jsx
+ */
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { MODULES } from '../../lib/modules';

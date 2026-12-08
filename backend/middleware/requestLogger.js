@@ -1,3 +1,7 @@
+/**
+ * RequestLogger — Attaches X-Request-Id and logs request method, path, status, and duration
+ * Owner: M01 | Used by: app.js
+ */
 const crypto = require('crypto');
 module.exports = (req, res, next) => {
   req.id = crypto.randomUUID();

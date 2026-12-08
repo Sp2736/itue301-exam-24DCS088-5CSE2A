@@ -1,4 +1,7 @@
-// DD/MM/YYYY from an ISO date (date is stored at midnight UTC).
+/**
+ * Format — Date formatting, appointment enums, status colors, and fee computation
+ * Owner: M03, M04 | Used by: BookAppointmentPage, MyAppointmentsPage, AppointmentCard, DoctorPanel
+ */
 export function formatDate(iso) {
   const d = new Date(iso);
   const pad = (n) => String(n).padStart(2, '0');

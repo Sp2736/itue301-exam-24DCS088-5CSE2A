@@ -1,3 +1,7 @@
+/**
+ * ErrorBoundary — Top-level React render error boundary with reload fallback
+ * Owner: M01 | Used by: App.jsx
+ */
 import { Component } from 'react';
 import { ErrorState } from '../ui';
 

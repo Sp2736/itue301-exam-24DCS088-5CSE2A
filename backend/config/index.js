@@ -1,3 +1,7 @@
+/**
+ * Config — Validated environment configuration loaded once at startup
+ * Owner: M01 | Used by: app.js, server.js, db.js, authGuard, authService
+ */
 require('dotenv').config();
 const required = ['MONGO_URI', 'JWT_SECRET'];
 const missing = required.filter((k) => !process.env[k]);

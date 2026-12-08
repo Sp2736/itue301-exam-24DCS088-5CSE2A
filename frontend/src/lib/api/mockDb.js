@@ -1,4 +1,7 @@
-// In-memory mock data used when VITE_USE_MOCKS=true.
+/**
+ * MockDB — In-memory doctors and appointments used when VITE_USE_MOCKS=true
+ * Owner: M01 | Used by: lib/api/*
+ */
 export const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms));
 
 export const mockDoctors = [

@@ -1,3 +1,7 @@
+/**
+ * useAuthForm — Client validation and submit handler for login and register
+ * Owner: M01 | Used by: LoginPage
+ */
 import { useState } from 'react';
 import * as authApi from '../../lib/api/auth';
 import { useAuth } from '../../context/AuthContext';

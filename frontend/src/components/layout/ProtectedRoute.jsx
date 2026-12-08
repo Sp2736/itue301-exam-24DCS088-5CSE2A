@@ -1,3 +1,7 @@
+/**
+ * ProtectedRoute — Guards routes for authentication token and allowed role
+ * Owner: M01 | Used by: App.jsx
+ */
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 

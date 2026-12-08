@@ -1,3 +1,7 @@
+/**
+ * UIBarrel — Re-exports shared UI primitives
+ * Owner: M01 | Used by: Pages, Layout
+ */
 export { default as Button } from './Button';
 export { default as Input } from './Input';
 export { default as Card } from './Card';

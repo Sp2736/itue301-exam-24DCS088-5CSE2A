@@ -1,3 +1,7 @@
+/**
+ * AppointmentCard — Presentational appointment card with status badge and conditional cancel
+ * Owner: M04 | Used by: MyAppointmentsPage
+ */
 import { Badge, Button, Card } from '../../components/ui';
 import { STATUS_COLORS, formatDate } from '../../lib/format';
 

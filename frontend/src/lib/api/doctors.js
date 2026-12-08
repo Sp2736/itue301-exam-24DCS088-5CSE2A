@@ -1,3 +1,7 @@
+/**
+ * DoctorsAPI — Doctor listing and availability toggle client functions
+ * Owner: M02 | Used by: useDoctors, DoctorPanel
+ */
 import { request, USE_MOCKS } from './request';
 import { delay, mockDoctors } from './mockDb';
 

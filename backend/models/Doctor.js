@@ -1,3 +1,7 @@
+/**
+ * Doctor — Mongoose schema for clinic doctors, consultation fees, and availability
+ * Owner: M02 | Used by: doctorService, appointmentService, seed.js
+ */
 const mongoose = require('mongoose');
 module.exports = mongoose.model('Doctor', new mongoose.Schema({
   name: { type: String, required: true, trim: true },

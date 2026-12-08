@@ -1,3 +1,7 @@
+/**
+ * Main — React DOM root mount with Router, AuthProvider, ToastProvider, and CSS layers
+ * Owner: M01 | Used by: index.html
+ */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
