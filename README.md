@@ -483,8 +483,8 @@ The doctor panel is split out with `React.lazy`. Bundle size recorded from `npm 
 
 | Build | Main bundle (JS) | Gzipped | Extra chunk |
 |---|---|---|---|
-| Before lazy loading | `___ kB` | `___ kB` | none |
-| After lazy loading | `___ kB` | `___ kB` | `DoctorPanel-*.js` `___ kB` |
+| Before lazy loading | `183.11 kB` | `59.60 kB` | none |
+| After lazy loading | `181.87 kB` | `59.54 kB` | `DoctorPanel-*.js` `2.37 kB` (`1.12 kB` gzip) |
 
 > *Fill in from your own `npm run build` output. Insert the real numbers, don't estimate.*
 
