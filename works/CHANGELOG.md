@@ -51,3 +51,9 @@ What: Updated `README.md` (`43bf922`) for A01-A10 endpoints/layout/config/securi
 Corrects: CHG-009
 Files: README.md, COMMITS.txt, PROJECT.md, works/**, docs/**, backend/docs/**, backend/README.md, frontend/docs/**, frontend/works/**, frontend/README.md   Commit: docs(logs): add tracked project logs, decisions, contracts, and commit history (on feature/admin-panel)
 Verify: git status clean of secrets ✓ lint ✓ typecheck ✓ build ✓ tests 28/28 ✓   Contract changes: none
+
+### CHG-011 | 08-12-26 03:20 PM | agent: DESIGN-NEUMORPHISM | module: UI/Visuals | branch: design/neumorphism
+What: Implemented soft `#e4ebea` teal-grey neumorphism across tokens, base, layout, shared UI primitives, inline outline SVG `Icon`/`BrandMark`, accessible WCAG AA contrast ratios, two-part focus rings, segmented auth/visit controls, time-slot chips, inset fee/error/confirmation panels, card-grid skeletons, quiet cancelled cards, and responsive mobile drawer/40% shadow scaling.
+Why: Give MediSlot one cohesive tactile clinical look while preserving all behaviour, routes, API logic, required fallback text, and <=150-line component budgets.
+Files: frontend/src/App.jsx, frontend/src/components/DemoBanner.jsx, frontend/src/components/NotificationBell.jsx, frontend/src/components/layout/{Nav,NotFound,Shell}.jsx, frontend/src/components/ui/{BrandMark,Card,EmptyState,ErrorState,Icon,Input,Skeleton,Toast,index}.js(x), frontend/src/modules/appointments/{AppointmentCard,BookAppointmentPage,MyAppointmentsPage}.jsx, frontend/src/modules/auth/LoginPage.jsx, frontend/src/modules/doctor/DoctorPanel.jsx, frontend/src/pages/{ForgotPasswordPage,ResetPasswordPage}.jsx, frontend/src/styles/{base,layout,tokens,ui}.css   Commit: design/neumorphism
+Verify: lint ✓ typecheck (BE+FE) ✓ build (200.33 kB main, 21.34 kB css, 5.05 kB DoctorPanel, 23.59 kB AdminPanel) ✓ tests 28/28 ✓   Contract changes: none

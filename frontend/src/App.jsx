@@ -24,8 +24,8 @@ const PAGES = {
   auth: <LoginPage />,
   book: <BookAppointmentPage />,
   'my-appointments': <MyAppointmentsPage />,
-  doctor: <Suspense fallback={<p>Loading doctor tools…</p>}><DoctorPanel /></Suspense>,
-  admin: <Suspense fallback={<p>Loading admin panel…</p>}><AdminPanel /></Suspense>,
+  doctor: <Suspense fallback={<div className="inset-panel">Loading doctor tools…</div>}><DoctorPanel /></Suspense>,
+  admin: <Suspense fallback={<div className="inset-panel">Loading admin panel…</div>}><AdminPanel /></Suspense>,
 };
 
 export default function App() {

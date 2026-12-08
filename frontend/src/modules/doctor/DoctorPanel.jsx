@@ -3,7 +3,7 @@
  * Owner: M02, M05, A04 | Used by: App.jsx
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Badge, Button, Card, ErrorState, Input, Skeleton, useToast } from '../../components/ui';
+import { Badge, Button, Card, ErrorState, Icon, Input, Skeleton, useToast } from '../../components/ui';
 import { advanceStatus } from '../../lib/api/appointments';
 import { toggleAvailability } from '../../lib/api/doctors';
 import { apiFetch } from '../../lib/api';
@@ -25,14 +25,11 @@ export default function DoctorPanel() {
   const loadQueue = useCallback(async () => {
     try {
       const res = await apiFetch('/api/v1/doctor/appointments');
-      setLinkedDoc(res.doctor);
-      setQueue(res.data || []);
-      setUnlinked(false);
+      setLinkedDoc(res.doctor); setQueue(res.data || []); setUnlinked(false);
     } catch (err) {
       if (err.status === 404) setUnlinked(true);
     }
   }, []);
-
   useEffect(() => { loadQueue(); }, [loadQueue]);
 
   async function onAdvanceId(id) {
@@ -43,8 +40,7 @@ export default function DoctorPanel() {
       setQueue((q) => q.map((a) => (a._id === id ? { ...a, status: res.data.status } : a)));
       toast(`Status updated to ${res.data.status}.`, 'success');
     } catch (err) {
-      setStatusError(err.message);
-      toast(err.message, 'error');
+      setStatusError(err.message); toast(err.message, 'error');
     } finally { setAdvancing(false); }
   }
 
@@ -59,64 +55,63 @@ export default function DoctorPanel() {
     finally { setTogglingId(''); }
   }
 
+  const activeCount = queue.filter((a) => ['booked', 'checked-in', 'in-consultation'].includes(a.status)).length;
+  const doneCount = queue.filter((a) => a.status === 'completed').length;
+
   return (
     <section className="stack">
-      <div className="page-head"><h1>Doctor panel</h1></div>
-      {unlinked && <p className="demo-banner">Ask an admin to link your account to a doctor profile for your personal queue.</p>}
-
+      <Card>
+        <h1>Doctor panel</h1>
+        <p className="page-head__sub">{linkedDoc ? `${linkedDoc.name} · ${linkedDoc.specialization}` : 'Manage clinic schedule and availability'}</p>
+        <div className="doc-summary">
+          <div className="stat-tile"><span className="stat-tile__label">Today&apos;s queue</span><span className="stat-tile__value">{linkedDoc ? queue.length : doctors.length}</span></div>
+          <div className="stat-tile"><span className="stat-tile__label">{linkedDoc ? 'Active visits' : 'Available doctors'}</span><span className="stat-tile__value">{linkedDoc ? activeCount : doctors.filter((d) => d.isAvailable).length}</span></div>
+          <div className="stat-tile"><span className="stat-tile__label">Completed today</span><span className="stat-tile__value">{linkedDoc ? doneCount : '—'}</span></div>
+        </div>
+      </Card>
+      {unlinked && <p className="demo-banner"><Icon name="info" size={16} /><span>Ask an admin to link your account to a doctor profile for your personal queue.</span></p>}
       {linkedDoc && (
         <Card as="section" className="stack">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <div>
               <h2>{linkedDoc.name} · {linkedDoc.specialization}</h2>
-              <Badge color={linkedDoc.isAvailable ? 'var(--status-completed)' : 'var(--status-cancelled)'}>
-                {linkedDoc.isAvailable ? 'Available' : 'Unavailable'}
-              </Badge>
+              <Badge color={linkedDoc.isAvailable ? 'var(--status-completed)' : 'var(--status-cancelled)'}>{linkedDoc.isAvailable ? 'Available' : 'Unavailable'}</Badge>
             </div>
-            <Button disabled={togglingId === linkedDoc._id} onClick={() => onToggleDoctor(linkedDoc._id)}>
-              {linkedDoc.isAvailable ? 'Mark unavailable' : 'Mark available'}
-            </Button>
+            <Button disabled={togglingId === linkedDoc._id} onClick={() => onToggleDoctor(linkedDoc._id)}>{linkedDoc.isAvailable ? 'Mark unavailable' : 'Mark available'}</Button>
           </div>
           <h3>Today&apos;s queue</h3>
           {!queue.length ? <p className="appt__meta">No appointments scheduled for today.</p> : (
             <div className="grid">
               {queue.map((a) => (
                 <Card key={a._id} as="article">
-                  <div className="appt__top">
-                    <strong>{a.timeSlot} · {a.patientId?.name || 'Patient'}</strong>
-                    <Badge color={STATUS_COLORS[a.status]}>{a.status}</Badge>
-                  </div>
+                  <div className="appt__top"><strong>{a.timeSlot} · {a.patientId?.name || 'Patient'}</strong><Badge color={STATUS_COLORS[a.status]}>{a.status}</Badge></div>
                   <p className="appt__meta">Ref: {a.appointmentNo}</p>
-                  {['booked', 'checked-in', 'in-consultation'].includes(a.status) && (
-                    <Button disabled={advancing} onClick={() => onAdvanceId(a._id)}>Advance status</Button>
-                  )}
+                  {['booked', 'checked-in', 'in-consultation'].includes(a.status) && <Button disabled={advancing} onClick={() => onAdvanceId(a._id)}>Advance status</Button>}
                 </Card>
               ))}
             </div>
           )}
         </Card>
       )}
-
       <Card as="section">
         <h2>Status updates</h2>
         <p className="appt__meta">Forward-only flow: booked → checked-in → in-consultation → completed.</p>
         <form className="stack" onSubmit={(e) => { e.preventDefault(); if (appointmentId.trim()) onAdvanceId(appointmentId.trim()); }}>
           <Input label="Appointment ID" placeholder="Paste MongoDB appointment _id" value={appointmentId} onChange={(e) => setAppointmentId(e.target.value)} required />
-          {statusError && <p className="field__error" role="alert">{statusError}</p>}
+          {statusError && <p className="status-panel status-panel--error" role="alert"><span><Icon name="alert" size={16} /> {statusError}</span></p>}
           <Button type="submit" disabled={!appointmentId.trim() || advancing}>{advancing ? 'Updating…' : 'Advance status'}</Button>
         </form>
         {updatedAppt && (
-          <div className="appt__foot" style={{ marginTop: 'var(--space-4)' }} role="status">
+          <div className="status-panel status-panel--success" style={{ marginTop: 'var(--space-4)' }} role="status">
             <span>Ref: <strong>{updatedAppt.appointmentNo}</strong></span>
             <Badge color={STATUS_COLORS[updatedAppt.status]}>{updatedAppt.status}</Badge>
           </div>
         )}
       </Card>
-
       {!linkedDoc && (
         <Card as="section">
           <h2>Doctor availability</h2>
-          {loading && <Skeleton lines={3} />}
+          {loading && <Skeleton variant="cards" cards={3} />}
           {!loading && error && <ErrorState message="Unable to load doctors. Please try again." onRetry={reload} />}
           {!loading && !error && (
             <div className="grid">
