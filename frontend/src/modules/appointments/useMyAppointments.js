@@ -1,11 +1,11 @@
 /**
- * useMyAppointments — Loads patient appointments and handles local cancel updates
- * Owner: M04 | Used by: MyAppointmentsPage
+ * useMyAppointments — Loads patient appointments and handles local cancel/reschedule updates
+ * Owner: M04, A05 | Used by: MyAppointmentsPage
  */
 import { useCallback, useEffect, useState } from 'react';
 import { cancelAppointment, getMyAppointments } from '../../lib/api/appointments';
 
-// Fetches once; cancel updates local state from the response (no re-fetch).
+// Fetches once; cancel and reschedule update local state without a re-fetch.
 export function useMyAppointments(enabled = true) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(enabled);
@@ -34,5 +34,9 @@ export function useMyAppointments(enabled = true) {
     setItems((list) => list.map((a) => (a._id === id ? { ...a, ...res.data } : a)));
   }, []);
 
-  return { items, loading, error, reload: load, cancel };
+  const patchItem = useCallback((updated) => {
+    setItems((list) => list.map((a) => (a._id === updated._id ? { ...a, ...updated } : a)));
+  }, []);
+
+  return { items, loading, error, reload: load, cancel, patchItem };
 }

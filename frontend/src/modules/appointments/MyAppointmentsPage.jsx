@@ -1,10 +1,11 @@
 /**
- * MyAppointmentsPage — Patient appointment list with client-side filters and cancel
- * Owner: M04 | Used by: App.jsx
+ * MyAppointmentsPage — Patient appointment list with client-side filters, cancel, and reschedule
+ * Owner: M04, A05 | Used by: App.jsx
  */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, Input, Skeleton, useToast } from '../../components/ui';
+import RescheduleModal from '../../components/RescheduleModal';
 import { useAuth } from '../../context/AuthContext';
 import { STATUSES, VISIT_TYPES } from '../../lib/format';
 import AppointmentCard from './AppointmentCard';
@@ -13,10 +14,11 @@ import { useMyAppointments } from './useMyAppointments';
 export default function MyAppointmentsPage() {
   const { role } = useAuth();
   const isDoctor = role === 'doctor';
-  const { items, loading, error, reload, cancel } = useMyAppointments(!isDoctor);
+  const { items, loading, error, reload, cancel, patchItem } = useMyAppointments(!isDoctor);
   const toast = useToast();
   const [status, setStatus] = useState('');
   const [visit, setVisit] = useState('');
+  const [rescheduleTarget, setRescheduleTarget] = useState(null);
 
   if (isDoctor) {
     return (
@@ -31,10 +33,8 @@ export default function MyAppointmentsPage() {
     );
   }
 
-  // Filters combine client-side on the fetched array.
   const shown = items.filter((a) => (!status || a.status === status) && (!visit || a.visitType === visit));
 
-  // Card calls onCancel(appointmentNo); map it back to the record id.
   async function onCancel(appointmentNo) {
     const target = items.find((a) => a.appointmentNo === appointmentNo);
     try {
@@ -43,6 +43,11 @@ export default function MyAppointmentsPage() {
     } catch (err) {
       toast(err.message, 'error');
     }
+  }
+
+  function onReschedule(appointmentNo) {
+    const target = items.find((a) => a.appointmentNo === appointmentNo);
+    if (target) setRescheduleTarget(target);
   }
 
   return (
@@ -76,10 +81,17 @@ export default function MyAppointmentsPage() {
               status={a.status}
               fee={a.fee}
               onCancel={onCancel}
+              onReschedule={onReschedule}
             />
           ))}
         </div>
       )}
+      <RescheduleModal
+        open={!!rescheduleTarget}
+        appointment={rescheduleTarget}
+        onSuccess={(updated) => { patchItem(updated); toast('Appointment rescheduled.', 'success'); }}
+        onClose={() => setRescheduleTarget(null)}
+      />
     </section>
   );
 }
