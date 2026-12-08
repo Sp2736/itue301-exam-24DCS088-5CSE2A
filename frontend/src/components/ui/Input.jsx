@@ -5,7 +5,7 @@
 import { useId } from 'react';
 
 // Labelled field. Pass `as="select"` with <option> children for dropdowns.
-export default function Input({ label, error, hint, as: Tag = 'input', children, ...rest }) {
+export default function Input({ label, error = '', hint = '', as: Tag = 'input', children = null, ...rest }) {
   const id = useId();
   const describedBy = error ? `${id}-err` : hint ? `${id}-hint` : undefined;
   return (

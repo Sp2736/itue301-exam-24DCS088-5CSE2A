@@ -25,7 +25,7 @@ async function queueSms({ userId, type, title, body, to, meta }) {
   jobQueue.enqueue(
     `sms:${type}`,
     { notifId: notif._id, to, body },
-    async (payload, attempt) => {
+    async (/** @type {any} */ payload, attempt) => {
       await Notification.updateOne({ _id: payload.notifId }, { $set: { attempts: attempt } });
       await smsProvider.send({ to: payload.to, message: payload.body });
       await Notification.updateOne(
@@ -34,7 +34,7 @@ async function queueSms({ userId, type, title, body, to, meta }) {
       );
     },
     {
-      onExhausted: async (payload, err, attempts) => {
+      onExhausted: async (/** @type {any} */ payload, err, attempts) => {
         await Notification.updateOne(
           { _id: payload.notifId },
           { $set: { status: 'failed', attempts, 'meta.error': err.message } }

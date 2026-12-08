@@ -37,7 +37,11 @@ async function tryRefresh() {
   return refreshPromise;
 }
 
-export async function request(path, { method = 'GET', body, auth = true, _retried = false } = {}) {
+/**
+ * @param {string} path
+ * @param {{ method?: string, body?: any, auth?: boolean, _retried?: boolean }} [opts]
+ */
+export async function request(path, { method = 'GET', body = undefined, auth = true, _retried = false } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   const headers = { 'Content-Type': 'application/json' };

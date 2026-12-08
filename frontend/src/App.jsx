@@ -2,7 +2,7 @@
  * App — Router wiring, lazy-loaded DoctorPanel, and global ErrorBoundary
  * Owner: M01, M05 | Used by: main.jsx
  */
-import { Suspense, lazy } from 'react';
+import { Fragment, Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/layout/ErrorBoundary';
 import NotFound from './components/layout/NotFound';
@@ -35,8 +35,12 @@ export default function App() {
         <Routes>
           <Route element={<Shell />}>
             {MODULES.map((m) => (
-              <Route key={m.id} path={m.path}
-                element={m.auth ? <ProtectedRoute roles={m.roles}>{PAGES[m.key]}</ProtectedRoute> : PAGES[m.key]} />
+              <Fragment key={m.id}>
+                <Route
+                  path={m.path}
+                  element={m.auth ? <ProtectedRoute roles={m.roles}>{PAGES[m.key]}</ProtectedRoute> : PAGES[m.key]}
+                />
+              </Fragment>
             ))}
             <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />

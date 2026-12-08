@@ -30,13 +30,14 @@ exports.book = async (patientId, { doctorId, date, timeSlot, visitType = 'in-per
   const doc = await Doctor.findById(doctorId).lean();
   if (!doc) throw new AppError(400, 'Doctor not found');
   if (!doc.isAvailable) throw new AppError(400, 'Doctor is not available');
-  const existing = await Appointment.findOne({ doctorId, date, timeSlot, status: { $ne: 'cancelled' } }).lean();
+  const existing = await Appointment.findOne(/** @type {any} */ ({ doctorId, date, timeSlot, status: { $ne: 'cancelled' } })).lean();
   if (existing) throw new AppError(409, 'Slot already booked');
 
   const fee = visitType === 'video' ? Math.round(doc.consultationFee * 0.8) : doc.consultationFee;
   const appointmentNo = 'MS' + Date.now() + Math.floor(1000 + Math.random() * 9000);
   const slotLock = makeSlotLock(doctorId, date, timeSlot);
-  const created = await Appointment.create({ appointmentNo, patientId, doctorId, date, timeSlot, visitType, fee, slotLock });
+  /** @type {any} */
+  const created = await Appointment.create(/** @type {any} */ ({ appointmentNo, patientId, doctorId, date, timeSlot, visitType, fee, slotLock }));
 
   // Fire-and-forget: respond 201 immediately without waiting on reminder listener
   appointmentEvents.emit('appointment-booked', {
@@ -117,19 +118,19 @@ exports.reschedule = async (id, user, { date, timeSlot }) => {
   const doc = await Doctor.findById(a.doctorId).lean();
   if (!doc || !doc.isAvailable) throw new AppError(400, 'Doctor is not available');
 
-  const clash = await Appointment.findOne({
+  const clash = await Appointment.findOne(/** @type {any} */ ({
     _id: { $ne: a._id },
     doctorId: a.doctorId,
     date: nextDate,
     timeSlot,
     status: { $ne: 'cancelled' },
-  }).lean();
+  })).lean();
   if (clash) throw new AppError(409, 'Slot already booked');
 
   const oldDate = a.date;
   const oldTimeSlot = a.timeSlot;
   a.date = nextDate;
-  a.timeSlot = timeSlot;
+  a.timeSlot = /** @type {any} */ (timeSlot);
   a.slotLock = makeSlotLock(a.doctorId, nextDate, timeSlot);
   await a.save();
 
