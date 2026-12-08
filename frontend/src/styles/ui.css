@@ -142,6 +142,7 @@
   flex-shrink: 0;
 }
 .icon-well--lg { width: 56px; height: 56px; box-shadow: var(--shadow-raised-sm); margin-inline: auto; margin-bottom: var(--space-3); }
+.brand-mark { border-radius: var(--radius-sm); box-shadow: var(--shadow-raised-sm); display: block; flex-shrink: 0; }
 
 /* Inset status / notice panels */
 .inset-panel {

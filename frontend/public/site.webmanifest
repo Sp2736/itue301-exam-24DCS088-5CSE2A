@@ -1,0 +1,13 @@
+{
+  "name": "MediSlot",
+  "short_name": "MediSlot",
+  "description": "Book and track clinic appointments.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e4ebea",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

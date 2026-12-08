@@ -23,3 +23,7 @@
 - Restyled `tokens.css`, `base.css`, `layout.css`, and `ui.css` around `#e4ebea` clay surfaces, top-left lighting, raised/inset/flat depth states, verified WCAG AA contrast pairs, two-part teal focus rings, and 40% mobile shadow scaling (`<640px`).
 - Added pure-SVG `BrandMark.jsx` and outline `Icon.jsx` primitives, `Skip to content` keyboard link, drawer/modal animations, card-grid `Skeleton`, segmented login/visit controls, time-slot chips with arrow-key navigation, inset fee/status panels, filter toolbar clear button, quiet cancelled cards, and Doctor Panel summary tiles.
 - Build passes (`200.33 kB` main JS, `21.34 kB` CSS, `5.05 kB` `DoctorPanel`, `23.59 kB` `AdminPanel`); `tsc --noEmit` PASS; `frontend/tests/frontend.test.mjs` 6/6 PASS.
+
+## Site Icon & Manifest Assets (`feature/admin-panel`)
+- Moved and resized `icon.png` into `frontend/public/` (`favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon.png` 512px) alongside `site.webmanifest`.
+- Wired `<link rel="icon">`, `<link rel="apple-touch-icon">`, `<link rel="manifest">`, and `theme-color` in `frontend/index.html`, and updated `BrandMark.jsx` + `.brand-mark` CSS.

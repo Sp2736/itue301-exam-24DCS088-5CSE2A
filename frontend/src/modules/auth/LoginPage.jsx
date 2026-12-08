@@ -36,7 +36,7 @@ export default function LoginPage() {
   return (
     <Card as="section" size="lg" className="auth-card">
       <div className="auth-brand">
-        <BrandMark size={38} />
+        <BrandMark size={48} />
         <span className="auth-brand__name">MediSlot</span>
         <p className="auth-brand__tag">Calm, connected clinic scheduling.</p>
       </div>
