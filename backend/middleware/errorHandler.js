@@ -5,12 +5,16 @@
 module.exports = {
   notFound: (req, res) => res.status(404).json({ success: false, message: 'Route not found' }),
   errorHandler: (err, req, res, next) => {
+    if (err.type === 'entity.parse.failed') {
+      return res.status(400).json({ success: false, message: 'Invalid JSON payload' });
+    }
     if (err.name === 'ValidationError') {
       const messages = Object.values(err.errors).map((e) => e.message);
       return res.status(400).json({ success: false, message: 'Validation failed', messages, errors: messages });
     }
     if (err.code === 11000) {
-      return res.status(409).json({ success: false, message: 'Duplicate value already exists' });
+      const msg = err.keyPattern && err.keyPattern.timeSlot ? 'Slot already booked' : 'Duplicate value already exists';
+      return res.status(409).json({ success: false, message: msg });
     }
     if (err.name === 'CastError') {
       return res.status(400).json({ success: false, message: 'Invalid identifier' });

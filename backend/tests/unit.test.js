@@ -113,6 +113,11 @@ describe('errorHandler middleware', () => {
     errorHandler({ code: 11000 }, { id: '2' }, r2, () => {});
     assert.equal(r2.statusCode, 409);
 
+    const r2b = mockRes();
+    errorHandler({ code: 11000, keyPattern: { timeSlot: 1 } }, { id: '2b' }, r2b, () => {});
+    assert.equal(r2b.statusCode, 409);
+    assert.equal(r2b.body.message, 'Slot already booked');
+
     const r3 = mockRes();
     errorHandler({ name: 'CastError' }, { id: '3' }, r3, () => {});
     assert.equal(r3.statusCode, 400);

@@ -1,3 +1,7 @@
+/**
+ * Appointment — Mongoose schema and indexes for clinic bookings
+ * Owner: M03 | Used by: appointmentService, seed.js
+ */
 const mongoose = require('mongoose');
 const s = new mongoose.Schema({
   appointmentNo: { type: String, required: true, unique: true },
@@ -9,6 +13,12 @@ const s = new mongoose.Schema({
   fee: { type: Number, min: 0 },
   status: { type: String, enum: ['booked','checked-in','in-consultation','completed','cancelled'], default: 'booked' },
 }, { timestamps: true });
-s.index({ doctorId: 1, date: 1, timeSlot: 1 });
+s.index(
+  { doctorId: 1, date: 1, timeSlot: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: { $in: ['booked', 'checked-in', 'in-consultation', 'completed'] } },
+  }
+);
 s.index({ patientId: 1, date: -1 });
 module.exports = mongoose.model('Appointment', s);
