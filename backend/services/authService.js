@@ -1,15 +1,14 @@
 /**
- * AuthService — Patient registration and credential verification with JWT
- * Owner: M01 | Used by: routes/auth
+ * AuthService — Patient registration and credential verification with JWT + refresh tokens
+ * Owner: M01, A02 | Used by: routes/auth
  */
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const AppError = require('../utils/AppError');
-const { jwtSecret } = require('../config');
+const tokenService = require('./tokenService');
 
-const sign = (u) => jwt.sign({ id: u._id, role: u.role }, jwtSecret, { expiresIn: '1h', algorithm: 'HS256' });
-const safe = (u) => ({ _id: u._id, id: u._id, name: u.name, email: u.email, phone: u.phone, role: u.role });
+const sign = tokenService.signAccess;
+const safe = tokenService.safeUser;
 
 /**
  * Register a new patient account. Role is always forced to 'patient'.
@@ -30,9 +29,9 @@ exports.register = async ({ name, email, password, phone }) => {
 };
 
 /**
- * Authenticate a user by email and password and issue a 1h JWT.
+ * Authenticate a user by email and password and issue a 1h JWT plus refresh token.
  * @param {{ email: string, password: string }} input
- * @returns {Promise<{ token: string, user: object }>}
+ * @returns {Promise<{ token: string, refreshToken: string, user: object }>}
  */
 exports.login = async ({ email, password }) => {
   if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
@@ -49,5 +48,6 @@ exports.login = async ({ email, password }) => {
     u.lastLoginAt = new Date();
     await u.save();
   }
-  return { token: sign(u), user: safe(u) };
+  const refreshToken = await tokenService.issueRefreshToken(u._id);
+  return { token: sign(u), refreshToken, user: safe(u) };
 };
