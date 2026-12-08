@@ -5,7 +5,7 @@
 const mongoose = require('mongoose');
 
 const s = new mongoose.Schema({
-  appointmentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Appointment', required: true, index: true },
+  appointmentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Appointment', required: true },
   patientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   amount: { type: Number, required: true, min: 0 },
   method: { type: String, enum: ['card', 'upi', 'cash-at-clinic'], required: true },
